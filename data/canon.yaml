@@ -1,0 +1,258 @@
+# Kanon och bimaterial. Validerad mot engine/models.py:CanonFile.
+#
+# Regler:
+#  - Bara regler med egna ord och källhänvisningar. Ingen boktext, inga citat.
+#  - label: kanon (romanerna) | bimaterial (filmer, Capitol.PN, wiki utan bokstöd)
+#  - status: preliminar | verifierad. Kanon blir verifierad först när book_ref har
+#    bok, kapitel, sida och utgåva. build.py --release vägrar så länge något kanonvärde
+#    är preliminart.
+#  - web_source.accessed: null betyder att länken inte är kontrollerad.
+#    (Fandom-wikin blockerade automatisk hämtning 2026-11-30, så alla wiki-länkar är
+#    okontrollerade.)
+#  - book_ref med bara bok och kapitel ifyllt är en ledtråd om var det står, inte en
+#    verifiering.
+
+schema_version: 1
+
+_sources:  # bara YAML-ankare; modellen avvisar okända fält, så nyckeln tas bort vid inläsning
+  wiki_reaping: &wiki_reaping
+    url: https://thehungergames.fandom.com/wiki/Reaping
+    title: "The Hunger Games Wiki: Reaping"
+    accessed: null
+  wiki_tessera: &wiki_tessera
+    url: https://thehungergames.fandom.com/wiki/Tessera
+    title: "The Hunger Games Wiki: Tessera"
+    accessed: null
+  wiki_d12: &wiki_d12
+    url: https://thehungergames.fandom.com/wiki/District_12
+    title: "The Hunger Games Wiki: District 12"
+    accessed: null
+  wiki_districts: &wiki_districts
+    url: https://thehungergames.fandom.com/wiki/Districts
+    title: "The Hunger Games Wiki: Districts"
+    accessed: null
+  capitol_pn: &capitol_pn
+    url: http://www.capitol.pn/
+    title: "Capitol.PN (filmens marknadsföringssajt, nedlagd; nås via webbarkiv)"
+    accessed: null
+
+values:
+  # --- Skörden -------------------------------------------------------------
+  - id: reaping.min_age
+    label: kanon
+    status: preliminar
+    value: 12
+    unit: år
+    rule: Yngsta ålder då ett barn är valbart i skörden.
+    web_source: *wiki_reaping
+    book_ref: {book: 1, chapter: 1}
+
+  - id: reaping.max_age
+    label: kanon
+    status: preliminar
+    value: 18
+    unit: år
+    rule: Äldsta ålder då ett barn är valbart. Året efter är man inte längre med.
+    web_source: *wiki_reaping
+    book_ref: {book: 1, chapter: 1}
+
+  - id: reaping.base_entries_first_year
+    label: kanon
+    status: preliminar
+    value: 1
+    unit: lotter
+    rule: Det första valbara året (12 år) ligger namnet i skålen en gång.
+    web_source: *wiki_reaping
+    book_ref: {book: 1, chapter: 1}
+
+  - id: reaping.base_entries_added_per_year
+    label: kanon
+    status: preliminar
+    value: 1
+    unit: lotter/år
+    rule: >-
+      Varje år läggs en lott till och de tidigare ligger kvar, så att en person
+      har (ålder − 11) grundlotter, alltså 7 vid 18 år.
+    web_source: *wiki_reaping
+    book_ref: {book: 1, chapter: 1}
+
+  - id: reaping.separate_bowls_by_sex
+    label: kanon
+    status: preliminar
+    value: true
+    rule: Flickor och pojkar dras ur var sin skål. N räknas därför per skål.
+    web_source: *wiki_reaping
+    book_ref: {book: 1, chapter: 2}
+
+  - id: reaping.tributes_per_sex_per_district
+    label: kanon
+    status: preliminar
+    value: 1
+    unit: personer
+    rule: Varje distrikt drar en flicka och en pojke per år (gäller ordinarie spel, inte jubileumsspel).
+    web_source: *wiki_reaping
+    book_ref: {book: 1, chapter: 1}
+
+  - id: panem.participating_districts
+    label: kanon
+    status: preliminar
+    value: 12
+    unit: distrikt
+    rule: Tolv distrikt skickar tributer. Distrikt 13 räknas som förstört och deltar inte.
+    web_source: *wiki_districts
+    book_ref: {book: 1, chapter: 1}
+
+  # --- Tesserae ------------------------------------------------------------
+  - id: tessera.ration
+    label: kanon
+    status: preliminar
+    value: 1
+    unit: person-år spannmål och olja
+    rule: En tessera ger en knapp årsranson spannmål och olja för en person.
+    web_source: *wiki_tessera
+    book_ref: {book: 1, chapter: 1}
+
+  - id: tessera.entries_per_tessera
+    label: kanon
+    status: preliminar
+    value: 1
+    unit: lotter
+    rule: Varje tessera kostar en extra lott i skålen.
+    web_source: *wiki_tessera
+    book_ref: {book: 1, chapter: 1}
+
+  - id: tessera.entries_carry_over
+    label: kanon
+    status: preliminar
+    value: true
+    rule: Lotter från tesserae ligger kvar och adderas till kommande års lotter.
+    web_source: *wiki_tessera
+    book_ref: {book: 1, chapter: 1}
+
+  - id: tessera.per_family_member
+    label: kanon
+    status: preliminar
+    value: true
+    rule: >-
+      Man kan ta en tessera för sig själv och en för varje familjemedlem. Det är det
+      som gör att en person kan få flera tesserae per år.
+    web_source: *wiki_tessera
+    book_ref: {book: 1, chapter: 1}
+    note: >-
+      Fanns inte med i de preliminära värdena från början, men Katniss och Gale går inte
+      att förklara utan regeln.
+
+  # --- Distrikt 12, befolkning ---------------------------------------------
+  - id: d12.population
+    label: kanon
+    status: preliminar
+    value: 8000
+    unit: personer
+    rule: Distrikt 12 har omkring 8 000 invånare.
+    web_source: *wiki_d12
+    book_ref: {book: 1, chapter: 1}
+    note: Wikin anger enligt uppgift bok 1, kap. 1. Inte kontrollerat.
+
+  - id: d12.population_alt
+    label: kanon
+    status: preliminar
+    value: 10000
+    unit: personer
+    rule: En senare bok kan ange en annan siffra för distriktets befolkning, omkring 10 000.
+    web_source: *wiki_d12
+    book_ref: {book: 3}
+    note: >-
+      Osäker. Om bok 3 inte anger någon sådan siffra ska posten tas bort och den höga
+      nivån i reaping.population_d12 omprövas. Kontrollera också om siffran gäller
+      samma tidpunkt som 8 000.
+
+  - id: d12.population_capitolpn
+    label: bimaterial
+    status: preliminar
+    value: 7935
+    unit: personer
+    rule: Capitol.PN anger 7 935 invånare för distrikt 12.
+    web_source: *capitol_pn
+
+  - id: d12.tesserae_capitolpn
+    label: bimaterial
+    status: preliminar
+    value: 862568
+    unit: tesserae (oklart vad som räknas)
+    rule: Capitol.PN anger 862 568 tesserae för distrikt 12.
+    web_source: *capitol_pn
+    note: >-
+      INKONSISTENT MED KANON om det avser lotter i en skörd. Med 7 935 invånare och
+      kanonreglerna blir taket långt under 100 000 lotter, även om alla barn tar
+      tesserae för stora hushåll varje år. Siffran får inte användas för kalibrering
+      förrän vi vet vad den mäter (summa över alla år? ransoner?).
+
+districts:
+  # Kanon enligt romanerna (preliminärt)
+  - {id: district.4,  number: 4,  industry: fiske,       label: kanon, status: preliminar, rule: Distrikt 4 lever på fiske.,       web_source: *wiki_districts}
+  - {id: district.7,  number: 7,  industry: timmer,      label: kanon, status: preliminar, rule: Distrikt 7 lever på timmer.,      web_source: *wiki_districts}
+  - {id: district.8,  number: 8,  industry: textil,      label: kanon, status: preliminar, rule: Distrikt 8 lever på textil.,      web_source: *wiki_districts}
+  - {id: district.11, number: 11, industry: jordbruk,    label: kanon, status: preliminar, rule: Distrikt 11 lever på jordbruk.,   web_source: *wiki_districts}
+  - {id: district.12, number: 12, industry: kolbrytning, label: kanon, status: preliminar, rule: Distrikt 12 lever på kolbrytning., web_source: *wiki_districts, book_ref: {book: 1, chapter: 1}}
+  # Bimaterial tills motsatsen är visad. "Kan vara kanon" betyder att jag tror att
+  # romanerna nämner det men inte har kunnat kontrollera.
+  - {id: district.1,  number: 1,  industry: lyxvaror,                label: bimaterial, status: preliminar, rule: Distrikt 1 tillverkar lyxvaror.,             web_source: *wiki_districts, note: Kan vara kanon. Kontrollera.}
+  - {id: district.2,  number: 2,  industry: stenbrott och fredsväktare, label: bimaterial, status: preliminar, rule: Distrikt 2 bryter sten och utbildar fredsväktare., web_source: *wiki_districts, note: Kan vara kanon (bok 3). Kontrollera.}
+  - {id: district.3,  number: 3,  industry: elektronik,              label: bimaterial, status: preliminar, rule: Distrikt 3 tillverkar elektronik och teknik., web_source: *wiki_districts, note: Kan vara kanon (bok 2). Kontrollera.}
+  - {id: district.5,  number: 5,  industry: kraftproduktion,         label: bimaterial, status: preliminar, rule: Distrikt 5 producerar kraft.,                web_source: *wiki_districts, note: Kan vara kanon (bok 3). Kontrollera.}
+  - {id: district.6,  number: 6,  industry: transport,               label: bimaterial, status: preliminar, rule: Distrikt 6 sköter transporter.,              web_source: *wiki_districts}
+  - {id: district.9,  number: 9,  industry: spannmål,                label: bimaterial, status: preliminar, rule: Distrikt 9 producerar spannmål.,             web_source: *wiki_districts}
+  - {id: district.10, number: 10, industry: boskap,                  label: bimaterial, status: preliminar, rule: Distrikt 10 föder upp boskap.,               web_source: *wiki_districts, note: Kan vara kanon. Kontrollera.}
+
+test_cases:
+  # Formel som ska stämma i fas 1 när tesserae tas varje år från 12 års ålder:
+  #   n = (ålder − 11) · (1 + tesserae_per_år)
+  # Katniss 5·4 = 20, Gale 7·6 = 42, Madge 5·1 = 5.
+  - id: test.katniss
+    label: kanon
+    status: preliminar
+    person: Katniss
+    sex: flicka
+    age: 16
+    expected_entries: 20
+    rule: Katniss har 20 lotter vid 16 års ålder.
+    web_source: *wiki_reaping
+    book_ref: {book: 1, chapter: 1}
+    derived_history:
+      tesserae_per_year: 3
+      first_tessera_age: 12
+      reasoning: >-
+        Hushållet har 3 personer (hon själv, Prim och modern), och hon har tagit tesserae
+        sedan 12 års ålder: 5 grundlotter + 5 år · 3 tesserae = 20.
+
+  - id: test.gale
+    label: kanon
+    status: preliminar
+    person: Gale
+    sex: pojke
+    age: 18
+    expected_entries: 42
+    rule: Gale har 42 lotter vid 18 års ålder.
+    web_source: *wiki_reaping
+    book_ref: {book: 1, chapter: 1}
+    derived_history:
+      tesserae_per_year: 5
+      first_tessera_age: 12
+      reasoning: >-
+        Hushållet har 5 personer (han själv, modern och tre syskon), och han har tagit
+        tesserae sedan 12 års ålder: 7 grundlotter + 7 år · 5 tesserae = 42.
+
+  - id: test.madge
+    label: kanon
+    status: preliminar
+    person: Madge
+    sex: flicka
+    age: 16
+    expected_entries: 5
+    rule: Madge tar inga tesserae och har 5 lotter vid 16 års ålder.
+    web_source: *wiki_reaping
+    book_ref: {book: 1, chapter: 1}
+    derived_history:
+      tesserae_per_year: 0
+      first_tessera_age: null
+      reasoning: Bara grundlotter, 16 − 11 = 5.

@@ -1,0 +1,1008 @@
+{
+  "$defs": {
+    "AgeRow": {
+      "additionalProperties": false,
+      "properties": {
+        "age": {
+          "maximum": 18,
+          "minimum": 12,
+          "type": "integer"
+        },
+        "bowl_total": {
+          "$ref": "#/$defs/Quantity"
+        },
+        "entries": {
+          "description": "n_t: personens lotter i årets skål",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "p_cumulative": {
+          "$ref": "#/$defs/Quantity"
+        },
+        "p_year": {
+          "$ref": "#/$defs/Quantity"
+        }
+      },
+      "required": [
+        "age",
+        "entries",
+        "bowl_total",
+        "p_year",
+        "p_cumulative"
+      ],
+      "title": "AgeRow",
+      "type": "object"
+    },
+    "Assumption": {
+      "additionalProperties": false,
+      "properties": {
+        "anchored_to": {
+          "description": "Kanon-/bimaterial-id som avgränsar intervallet.",
+          "items": {
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "base": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string"
+        },
+        "high": {
+          "type": "number"
+        },
+        "id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "label": {
+          "const": "antagande",
+          "default": "antagande",
+          "type": "string"
+        },
+        "low": {
+          "type": "number"
+        },
+        "module": {
+          "enum": [
+            "reaping",
+            "flows"
+          ],
+          "type": "string"
+        },
+        "rationale": {
+          "description": "Varför just dessa tre värden.",
+          "type": "string"
+        },
+        "slider": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Slider"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "module",
+        "description",
+        "unit",
+        "low",
+        "base",
+        "high",
+        "rationale",
+        "anchored_to",
+        "slider"
+      ],
+      "title": "Assumption",
+      "type": "object"
+    },
+    "AssumptionsFile": {
+      "additionalProperties": false,
+      "properties": {
+        "assumptions": {
+          "items": {
+            "$ref": "#/$defs/Assumption"
+          },
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "structural": {
+          "items": {
+            "$ref": "#/$defs/StructuralAssumption"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "assumptions",
+        "structural"
+      ],
+      "title": "AssumptionsFile",
+      "type": "object"
+    },
+    "BookRef": {
+      "additionalProperties": false,
+      "properties": {
+        "book": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "1–3 = trilogin, 4–5 = prequels"
+        },
+        "chapter": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Utgåva, t.ex. förlag, år, format och ISBN. Sidnummer saknar mening utan utgåva."
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "book",
+        "chapter",
+        "page",
+        "edition"
+      ],
+      "title": "BookRef",
+      "type": "object"
+    },
+    "CanonFile": {
+      "additionalProperties": false,
+      "properties": {
+        "districts": {
+          "items": {
+            "$ref": "#/$defs/District"
+          },
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "test_cases": {
+          "items": {
+            "$ref": "#/$defs/EntryTestCase"
+          },
+          "type": "array"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/CanonValue"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "values",
+        "districts",
+        "test_cases"
+      ],
+      "title": "CanonFile",
+      "type": "object"
+    },
+    "CanonValue": {
+      "additionalProperties": false,
+      "properties": {
+        "book_ref": {
+          "$ref": "#/$defs/BookRef"
+        },
+        "id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "label": {
+          "enum": [
+            "kanon",
+            "bimaterial"
+          ],
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rule": {
+          "description": "Regeln eller uppgiften med egna ord. Ingen boktext.",
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "preliminar",
+            "verifierad"
+          ],
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "web_source": {
+          "$ref": "#/$defs/WebSource"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "status",
+        "rule",
+        "web_source",
+        "book_ref",
+        "note",
+        "value",
+        "unit"
+      ],
+      "title": "CanonValue",
+      "type": "object"
+    },
+    "DerivedHistory": {
+      "additionalProperties": false,
+      "description": "Tesseraehistorik som inte står i källan utan räknas fram ur totalen och familjens storlek.",
+      "properties": {
+        "first_tessera_age": {
+          "anyOf": [
+            {
+              "maximum": 18,
+              "minimum": 12,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "label": {
+          "const": "harlett",
+          "default": "harlett",
+          "type": "string"
+        },
+        "reasoning": {
+          "type": "string"
+        },
+        "tesserae_per_year": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "label",
+        "tesserae_per_year",
+        "first_tessera_age",
+        "reasoning"
+      ],
+      "title": "DerivedHistory",
+      "type": "object"
+    },
+    "District": {
+      "additionalProperties": false,
+      "properties": {
+        "book_ref": {
+          "$ref": "#/$defs/BookRef"
+        },
+        "id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "label": {
+          "enum": [
+            "kanon",
+            "bimaterial"
+          ],
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "number": {
+          "maximum": 12,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "rule": {
+          "description": "Regeln eller uppgiften med egna ord. Ingen boktext.",
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "preliminar",
+            "verifierad"
+          ],
+          "type": "string"
+        },
+        "web_source": {
+          "$ref": "#/$defs/WebSource"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "status",
+        "rule",
+        "web_source",
+        "book_ref",
+        "note",
+        "number",
+        "industry"
+      ],
+      "title": "District",
+      "type": "object"
+    },
+    "EntryTestCase": {
+      "additionalProperties": false,
+      "properties": {
+        "age": {
+          "maximum": 18,
+          "minimum": 12,
+          "type": "integer"
+        },
+        "book_ref": {
+          "$ref": "#/$defs/BookRef"
+        },
+        "derived_history": {
+          "$ref": "#/$defs/DerivedHistory"
+        },
+        "expected_entries": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "label": {
+          "enum": [
+            "kanon",
+            "bimaterial"
+          ],
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "person": {
+          "type": "string"
+        },
+        "rule": {
+          "description": "Regeln eller uppgiften med egna ord. Ingen boktext.",
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string"
+        },
+        "sex": {
+          "enum": [
+            "flicka",
+            "pojke"
+          ],
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "preliminar",
+            "verifierad"
+          ],
+          "type": "string"
+        },
+        "web_source": {
+          "$ref": "#/$defs/WebSource"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "status",
+        "rule",
+        "web_source",
+        "book_ref",
+        "note",
+        "person",
+        "sex",
+        "age",
+        "expected_entries",
+        "derived_history"
+      ],
+      "title": "EntryTestCase",
+      "type": "object"
+    },
+    "FlowLink": {
+      "additionalProperties": false,
+      "properties": {
+        "quantity": {
+          "$ref": "#/$defs/Quantity"
+        },
+        "source": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "quantity"
+      ],
+      "title": "FlowLink",
+      "type": "object"
+    },
+    "FlowNode": {
+      "additionalProperties": false,
+      "properties": {
+        "balance_residual": {
+          "description": "inflöde + produktion − utflöde − förbrukning. Ska vara ≈ 0.",
+          "type": "number"
+        },
+        "id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "district",
+            "capitol",
+            "local_use",
+            "loss",
+            "external"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "balance_residual"
+      ],
+      "title": "FlowNode",
+      "type": "object"
+    },
+    "FlowResultFile": {
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/RunMeta"
+        },
+        "module": {
+          "const": "flows",
+          "type": "string"
+        },
+        "scenarios": {
+          "items": {
+            "$ref": "#/$defs/FlowScenarioResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "meta",
+        "module",
+        "scenarios"
+      ],
+      "title": "FlowResultFile",
+      "type": "object"
+    },
+    "FlowScenarioResult": {
+      "additionalProperties": false,
+      "properties": {
+        "commodity": {
+          "type": "string"
+        },
+        "links": {
+          "items": {
+            "$ref": "#/$defs/FlowLink"
+          },
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/FlowNode"
+          },
+          "type": "array"
+        },
+        "scenario": {
+          "$ref": "#/$defs/Scenario"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "scenario",
+        "commodity",
+        "unit",
+        "nodes",
+        "links"
+      ],
+      "title": "FlowScenarioResult",
+      "type": "object"
+    },
+    "MonteCarloCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "draws": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "p_cumulative": {
+          "type": "number"
+        },
+        "std_error": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "draws",
+        "p_cumulative",
+        "std_error"
+      ],
+      "title": "MonteCarloCheck",
+      "type": "object"
+    },
+    "ProfileResult": {
+      "additionalProperties": false,
+      "properties": {
+        "monte_carlo": {
+          "$ref": "#/$defs/MonteCarloCheck"
+        },
+        "profile_id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/AgeRow"
+          },
+          "maxItems": 7,
+          "minItems": 7,
+          "type": "array"
+        },
+        "sex": {
+          "enum": [
+            "flicka",
+            "pojke"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile_id",
+        "sex",
+        "rows",
+        "monte_carlo"
+      ],
+      "title": "ProfileResult",
+      "type": "object"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "Ett tal i ett resultat, alltid märkt med etikett och de id det bygger på.",
+      "properties": {
+        "label": {
+          "enum": [
+            "kanon",
+            "bimaterial",
+            "harlett",
+            "antagande"
+          ],
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "label",
+        "sources"
+      ],
+      "title": "Quantity",
+      "type": "object"
+    },
+    "ReapingResultFile": {
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/RunMeta"
+        },
+        "module": {
+          "const": "reaping",
+          "type": "string"
+        },
+        "scenarios": {
+          "items": {
+            "$ref": "#/$defs/ReapingScenarioResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "meta",
+        "module",
+        "scenarios"
+      ],
+      "title": "ReapingResultFile",
+      "type": "object"
+    },
+    "ReapingScenarioResult": {
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "items": {
+            "$ref": "#/$defs/ProfileResult"
+          },
+          "type": "array"
+        },
+        "scenario": {
+          "$ref": "#/$defs/Scenario"
+        }
+      },
+      "required": [
+        "scenario",
+        "profiles"
+      ],
+      "title": "ReapingScenarioResult",
+      "type": "object"
+    },
+    "RunMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "data_hash": {
+          "description": "sha256 över data/*.yaml i sorterad ordning",
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "engine_version": {
+          "type": "string"
+        },
+        "git_commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "type": "string"
+        },
+        "git_dirty": {
+          "description": "true om arbetskatalogen hade oincheckade ändringar",
+          "type": "boolean"
+        },
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        },
+        "seed": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "engine_version",
+        "seed",
+        "data_hash",
+        "git_commit",
+        "git_dirty"
+      ],
+      "title": "RunMeta",
+      "type": "object"
+    },
+    "Scenario": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Deterministisk nyckel, t.ex. 'reaping.population_d12=base|...'.",
+          "type": "string"
+        },
+        "levels": {
+          "patternProperties": {
+            "^[a-z0-9_]+(\\.[a-z0-9_]+)*$": {
+              "enum": [
+                "low",
+                "base",
+                "high"
+              ],
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "levels"
+      ],
+      "title": "Scenario",
+      "type": "object"
+    },
+    "Slider": {
+      "additionalProperties": false,
+      "properties": {
+        "levels": {
+          "items": {
+            "enum": [
+              "low",
+              "base",
+              "high"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "type": "array"
+        },
+        "ui_label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "levels",
+        "ui_label"
+      ],
+      "title": "Slider",
+      "type": "object"
+    },
+    "StructuralAssumption": {
+      "additionalProperties": false,
+      "description": "Antaganden om modellens form. De har inga siffror och ingår därför inte i tornadon.",
+      "properties": {
+        "consequence": {
+          "description": "Vad som händer med resultatet om antagandet inte håller.",
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "label": {
+          "const": "antagande",
+          "default": "antagande",
+          "type": "string"
+        },
+        "module": {
+          "enum": [
+            "reaping",
+            "flows"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "module",
+        "description",
+        "consequence"
+      ],
+      "title": "StructuralAssumption",
+      "type": "object"
+    },
+    "TornadoBar": {
+      "additionalProperties": false,
+      "properties": {
+        "assumption_id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "output_at_high": {
+          "type": "number"
+        },
+        "output_at_low": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "assumption_id",
+        "output_at_low",
+        "output_at_high"
+      ],
+      "title": "TornadoBar",
+      "type": "object"
+    },
+    "TornadoResultFile": {
+      "additionalProperties": false,
+      "properties": {
+        "bars": {
+          "description": "Sorterade efter |high − low|, störst först",
+          "items": {
+            "$ref": "#/$defs/TornadoBar"
+          },
+          "type": "array"
+        },
+        "base_value": {
+          "type": "number"
+        },
+        "meta": {
+          "$ref": "#/$defs/RunMeta"
+        },
+        "output_description": {
+          "type": "string"
+        },
+        "output_id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "meta",
+        "output_id",
+        "output_description",
+        "base_value",
+        "bars"
+      ],
+      "title": "TornadoResultFile",
+      "type": "object"
+    },
+    "WebSource": {
+      "additionalProperties": false,
+      "properties": {
+        "accessed": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Datum då länken kontrollerades. null = ej kontrollerad."
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "title",
+        "accessed"
+      ],
+      "title": "WebSource",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Genererad ur engine/models.py (schema_version 1). Redigera inte för hand.",
+  "properties": {
+    "AssumptionsFile": {
+      "$ref": "#/$defs/AssumptionsFile"
+    },
+    "CanonFile": {
+      "$ref": "#/$defs/CanonFile"
+    },
+    "FlowResultFile": {
+      "$ref": "#/$defs/FlowResultFile"
+    },
+    "ReapingResultFile": {
+      "$ref": "#/$defs/ReapingResultFile"
+    },
+    "TornadoResultFile": {
+      "$ref": "#/$defs/TornadoResultFile"
+    }
+  },
+  "title": "PanemSchema",
+  "type": "object"
+}

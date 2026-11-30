@@ -1,0 +1,183 @@
+# Antaganden. Validerad mot engine/models.py:AssumptionsFile.
+#
+#  - Varje numeriskt antagande har low <= base <= high, och low < high.
+#  - Alla numeriska antaganden ingår i tornadon (en i taget: low resp. high, övriga på base).
+#  - Bara de som har `slider` blir reglage i webben. Max 3 reglage per modul och max
+#    27 scenarier per modul. Taken ligger i koden (engine/models.py).
+#  - Andelar anges som tal mellan 0 och 1.
+#
+# Scenarier:  reaping 2·3·3 = 18,  flows 3·3 = 9,  totalt 27 förberäknade.
+
+schema_version: 1
+
+assumptions:
+  # ===================== Skörden ===========================================
+  - id: reaping.population_d12
+    module: reaping
+    description: Befolkning i distrikt 12 som modellen räknar med.
+    unit: personer
+    low: 8000
+    base: 8000
+    high: 10000
+    rationale: >-
+      Själva valet är ett antagande, men gränserna kommer från källorna. Bok 1 ger
+      basvärdet. Hög nivå är den möjliga siffran från bok 3. Capitol.PN:s 7 935 ligger
+      så nära 8 000 att en egen nivå inte behövs. low = base, så tornadostapeln blir
+      ensidig, och det är avsiktligt.
+    anchored_to: [d12.population, d12.population_alt, d12.population_capitolpn]
+    slider:
+      levels: [base, high]
+      ui_label: Befolkning i D12
+
+  - id: reaping.cohort_share
+    module: reaping
+    description: Andel av befolkningen i en ettårig årskull i åldern 12–18 (båda könen).
+    unit: andel per årskull
+    low: 0.012
+    base: 0.016
+    high: 0.022
+    rationale: >-
+      I en stationär befolkning är andelen per årskull ungefär lika med överlevnaden
+      till den åldern delad med medellivslängden. Med medellivslängd 50–65 år och hög
+      barnadödlighet blir det cirka 1,3–1,8 %. En växande befolkning med hög fruktsamhet
+      har större unga årskullar, därav high 2,2 %. Inget i kanon anger åldersstrukturen.
+    anchored_to: []
+
+  - id: reaping.girl_share
+    module: reaping
+    description: Andel flickor bland valbara barn.
+    unit: andel
+    low: 0.48
+    base: 0.50
+    high: 0.52
+    rationale: >-
+      Könsfördelningen vid födseln ligger nära 0,49 flickor. Spannet täcker slump och
+      överdödlighet. Väntas ha liten effekt och fungerar som kontroll i tornadon.
+
+  - id: reaping.tesserae_uptake_share
+    module: reaping
+    description: Andel av de valbara barnen som tar tesserae (varje år från 12 års ålder).
+    unit: andel
+    low: 0.2
+    base: 0.4
+    high: 0.6
+    rationale: >-
+      Kanon visar att tesserae är vanligt i Sömmen och ovanligt bland köpmansbarnen,
+      men ger ingen andel. Spannet är medvetet brett. Detta är modellens viktigaste
+      okända storhet, eftersom den bestämmer N.
+    slider:
+      levels: [low, base, high]
+      ui_label: Andel som tar tesserae
+
+  - id: reaping.tesserae_per_taker
+    module: reaping
+    description: Antal tesserae per år för den som tar tesserae (= antal personer i hushållet man tar för).
+    unit: tesserae/år
+    low: 2
+    base: 3
+    high: 5
+    rationale: >-
+      Katniss tar 3 och Gale 5 (härlett ur testfallen). Lägre gräns 2 motsvarar en
+      ensamstående förälder och ett barn. Hushåll med fler än 5 finns säkert, men de
+      är få.
+    anchored_to: [test.katniss, test.gale]
+    slider:
+      levels: [low, base, high]
+      ui_label: Tesserae per hushåll
+
+  # ===================== Resursflöden ======================================
+  # Skelett. Den slutliga listan beror på vilken vara som modelleras först (öppen fråga).
+  - id: flows.capitol_share
+    module: flows
+    description: Andel av ett distrikts produktion som går till Kapitolium.
+    unit: andel
+    low: 0.6
+    base: 0.8
+    high: 0.95
+    rationale: >-
+      Kanon beskriver distrikten som utarmade och produktionen som i huvudsak exporterad,
+      men ger inga siffror. Under 0,6 vore distrikten inte särskilt utarmade.
+    slider:
+      levels: [low, base, high]
+      ui_label: Kapitoliums andel
+
+  - id: flows.tessera_grain_kg
+    module: flows
+    description: Spannmål per tessera och år.
+    unit: kg/år
+    low: 60
+    base: 110
+    high: 180
+    rationale: >-
+      Kanon kallar ransonen knapp. 210 kg spannmål om året motsvarar ungefär hela
+      energibehovet för en vuxen (cirka 2 000 kcal/dag), så en knapp ranson bör ligga
+      klart under det. Kopplar skörden till spannmålsflödet in i D12.
+    anchored_to: [tessera.ration]
+    slider:
+      levels: [low, base, high]
+      ui_label: Spannmål per tessera
+
+  - id: flows.tessera_oil_l
+    module: flows
+    description: Olja per tessera och år.
+    unit: liter/år
+    low: 2
+    base: 5
+    high: 10
+    rationale: Ren gissning i rimlig storleksordning. Ingen kanonsiffra.
+    anchored_to: [tessera.ration]
+
+  - id: flows.transport_loss_share
+    module: flows
+    description: Andel av en vara som går förlorad på vägen (svinn, stöld, förstörelse).
+    unit: andel
+    low: 0.02
+    base: 0.05
+    high: 0.15
+    rationale: >-
+      Spannet går från modern järnvägslogistik till förindustriella förhållanden.
+      Behövs för att massbalansen ska gå ihop utan att förluster göms i andra poster.
+
+structural:
+  - id: reaping.struct.uniform_draw
+    module: reaping
+    description: Varje lott i skålen har samma chans att dras. Ingen manipulation.
+    consequence: >-
+      Om dragningen riggas (som i jubileumsspel) säger modellen ingenting om den
+      personen. Det slumpmässiga basfallet gäller fortfarande för övriga.
+
+  - id: reaping.struct.independent_years
+    module: reaping
+    description: Dragningarna olika år är oberoende av varandra.
+    consequence: Krävs för att produkten 1 − Π(1 − nₜ/Nₜ) ska vara exakt.
+
+  - id: reaping.struct.persistent_takers
+    module: reaping
+    description: Den som tar tesserae gör det varje år från 12 års ålder och med lika många varje år.
+    consequence: >-
+      Den som börjar senare (till exempel efter ett dödsfall i familjen) får färre lotter.
+      Modellen överskattar då N något.
+
+  - id: reaping.struct.no_attrition
+    module: reaping
+    description: Alla valbara barn finns kvar i skålen till 18 års ålder (ingen dödlighet, ingen flytt).
+    consequence: Överskattar N lite. Effekten är liten jämfört med tesserae.
+
+  - id: reaping.struct.drawn_not_tribute
+    module: reaping
+    description: Modellen mäter sannolikheten att bli dragen, inte att bli tribut.
+    consequence: >-
+      Frivilliga gör att de två skiljer sig åt, till exempel i karriärdistrikten. Att
+      bli tribut skulle kräva en egen modell för frivilliga.
+
+  - id: reaping.struct.equal_cohorts
+    module: reaping
+    description: Årskullarna 12–18 är lika stora.
+    consequence: >-
+      Om de unga årskullarna är större ligger fler lotter med låga nummer i skålen.
+      Effekten är liten inom ett spann på 7 år.
+
+  - id: flows.struct.single_commodity_balance
+    module: flows
+    description: Massbalansen ställs upp per vara i fysisk enhet. Varor av olika slag summeras aldrig i samma Sankey.
+    consequence: Ingen gemensam valuta behövs. Det går däremot inte att jämföra värdet av kol och fisk.

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "panem-system"
+version = "0.0.0"
+description = "Panem som system: skörden, resursflöden och känslighetsanalys."
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.7,<3",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
