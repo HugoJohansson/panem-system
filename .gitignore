@@ -8,3 +8,8 @@ web/dist/
 results/*.json
 web/src/generated/
 web/public/data/
+
+# Lokala arbetsanteckningar (inte på GitHub)
+CLAUDE.md
+docs/
+scripts/

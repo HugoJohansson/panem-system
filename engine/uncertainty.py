@@ -1,6 +1,6 @@
 """Osäkerhetsintervall: alla antaganden slumpas samtidigt.
 
-Metod (beslut B20, docs/fas-3.md):
+Metod:
 - Varje numeriskt antagande slumpas oberoende ur en triangelfördelning (low, base, high) med
   toppen vid base. Det är standardvalet när man bara har ett lägsta, ett troligaste och ett
   högsta värde. Intervallets bredd beror på det valet.

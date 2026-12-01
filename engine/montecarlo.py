@@ -1,4 +1,4 @@
-"""Skörden med Monte Carlo (beslut B2): hushållen slumpas och en lott dras ur skålen.
+"""Skörden med Monte Carlo: hushållen slumpas och en lott dras ur skålen.
 
 Varje replikat är ett simulerat liv från min_age till max_age i ett simulerat distrikt:
   1. 2·Y − 1 årskullar (Y = antal valbara år), placerade relativt personen, så att

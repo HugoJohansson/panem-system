@@ -1,4 +1,4 @@
-"""Spannmålsbalans för Panem (beslut B1). Enhet: kg/år.
+"""Spannmålsbalans för Panem. Enhet: kg/år.
 
     D        = befolkning_D12 / D12_andel                  distriktens totala befolkning
     Q        = D · produktion_per_capita                   produktion i D9 och D11

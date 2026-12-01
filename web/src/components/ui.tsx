@@ -1,4 +1,4 @@
-// Reglage och flikar: Radix-primitiver i shadcn-stil, men med egen styling enligt docs/design.md.
+// Reglage och flikar: Radix-primitiver i shadcn-stil, men med egen styling.
 import * as SliderPrimitive from "@radix-ui/react-slider";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import type { ComponentProps } from "react";

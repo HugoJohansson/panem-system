@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Designtokens (docs/design.md). Kapitoliums register: papper, bläck, kol och en enda accent. */
+/* Designtokens. Kapitoliums register: papper, bläck, kol och en enda accent. */
 :root {
   --paper: #f2eee6;
   --paper-2: #e8e2d5;

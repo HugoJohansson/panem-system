@@ -1,6 +1,6 @@
 # Testar motorn, bygger resultaten i Python, bygger webben och publicerar på GitHub Pages.
 # Körs vid varje push till main. Bygget är det vanliga (inte --release): så länge kanon är
-# preliminär visar sidan en banderoll (beslut B11 i docs/fas-1.md).
+# preliminär visar sidan en banderoll.
 name: Bygg och publicera
 
 on:

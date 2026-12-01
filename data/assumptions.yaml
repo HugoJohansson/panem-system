@@ -86,7 +86,7 @@ assumptions:
       levels: [low, base, high]
       ui_label: Tesserae per hushåll
 
-  # ===================== Resursflöden: spannmål (beslut B1) =================
+  # ===================== Resursflöden: spannmål ==============================
   - id: flows.grain_output_per_capita
     module: flows
     description: Spannmål som spannmålsdistrikten (D9, D11) producerar per år, räknat per invånare i alla distrikt.
