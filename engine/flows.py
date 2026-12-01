@@ -18,7 +18,9 @@ balance_residual räknas ut i stället för att antas, så att ett räknefel syn
 
 from __future__ import annotations
 
-from engine.models import FlowLink, FlowNode, FlowScenarioResult, Indicator, Quantity, Scenario
+import numpy as np
+
+from engine.models import FlowLink, FlowNode, FlowScenarioResult, Indicator, Interval, Quantity, Scenario
 from engine.params import Values
 from engine.rules import ReapingRules
 
@@ -38,8 +40,8 @@ def d12_tesserae_per_year(rules: ReapingRules, vals: Values) -> float:
     return eligible * vals["reaping.tesserae_uptake_share"] * vals["reaping.tesserae_per_taker"]
 
 
-def grain_balance(rules: ReapingRules, vals: Values) -> dict[str, float]:
-    """Alla storheter i balansen, som tal. Används både av build och av tornadon."""
+def grain_balance(rules: ReapingRules, vals: Values) -> dict[str, float | np.ndarray]:
+    """Alla storheter i balansen. Tal in ger tal ut, vektorer (slumpade antaganden) in ger vektorer ut."""
     p12 = vals["reaping.population_d12"]
     share12 = vals["flows.d12_population_share"]
     c = vals["flows.capitol_share"]
@@ -55,7 +57,7 @@ def grain_balance(rules: ReapingRules, vals: Values) -> dict[str, float]:
     d12_alloc = districts * share12
     T = d12_tesserae_per_year(rules, vals)
     tess = T * vals["flows.tessera_grain_kg"]
-    d12_other = max(0.0, d12_alloc - tess)
+    d12_other = np.maximum(0.0, d12_alloc - tess)
     others = districts - tess - d12_other
     d12_need = p12 * need
     return {
@@ -73,18 +75,30 @@ def grain_balance(rules: ReapingRules, vals: Values) -> dict[str, float]:
         "d12_tessera_coverage": tess / d12_need,
         "d12_grain_coverage": (tess + d12_other) / d12_need,
         "district_grain_per_capita": districts / D,
-        "tesserae_exceed_allocation": float(tess > d12_alloc),
+        "tesserae_exceed_allocation": np.where(tess > d12_alloc, 1.0, 0.0),
     }
 
 
-def flow_result(rules: ReapingRules, vals: Values, scenario: Scenario) -> FlowScenarioResult:
-    b = grain_balance(rules, vals)
+INDICATOR_KEYS = {
+    "d12.tessera_coverage": "d12_tessera_coverage",
+    "d12.grain_coverage": "d12_grain_coverage",
+    "d12.tesserae_count": "d12_tesserae_count",
+    "districts.grain_per_capita": "district_grain_per_capita",
+}
+
+
+def flow_result(
+    rules: ReapingRules, vals: Values, scenario: Scenario, intervals: dict[str, Interval] | None = None
+) -> FlowScenarioResult:
+    """intervals: osäkerhetsintervall per nyckeltals-id (se INDICATOR_KEYS). Flaggan får inget intervall."""
+    b = {k: float(v) for k, v in grain_balance(rules, vals).items()}
+    intervals = intervals or {}
     prod_src = ["district.9", "district.11", "flows.grain_output_per_capita", "flows.d12_population_share",
                 "reaping.population_d12"]
     split_src = prod_src + ["flows.capitol_share", "flows.transport_loss_share"]
 
-    def q(value: float, extra: list[str]) -> Quantity:
-        return Quantity(value=value, label="harlett", sources=sorted(set(extra)))
+    def q(value: float, extra: list[str], interval: Interval | None = None) -> Quantity:
+        return Quantity(value=value, label="harlett", sources=sorted(set(extra)), interval=interval)
 
     # Ordningen styr Sankey-layouten: samma ordning som noderna, så att banden inte korsar varandra.
     links_raw = [
@@ -119,16 +133,16 @@ def flow_result(rules: ReapingRules, vals: Values, scenario: Scenario) -> FlowSc
     indicators = [
         Indicator(id="d12.tessera_coverage", unit="andel",
                   description="Andel av D12:s spannmålsbehov som täcks av tesserae",
-                  quantity=q(b["d12_tessera_coverage"], reaping_src)),
+                  quantity=q(b["d12_tessera_coverage"], reaping_src, intervals.get("d12.tessera_coverage"))),
         Indicator(id="d12.grain_coverage", unit="andel",
                   description="Andel av D12:s spannmålsbehov som täcks av tesserae och övrig tilldelning",
-                  quantity=q(b["d12_grain_coverage"], reaping_src + split_src)),
+                  quantity=q(b["d12_grain_coverage"], reaping_src + split_src, intervals.get("d12.grain_coverage"))),
         Indicator(id="d12.tesserae_count", unit="tesserae/år",
                   description="Tesserae som tas i D12 per år",
-                  quantity=q(b["d12_tesserae_count"], D12_TESSERAE_SOURCES)),
+                  quantity=q(b["d12_tesserae_count"], D12_TESSERAE_SOURCES, intervals.get("d12.tesserae_count"))),
         Indicator(id="districts.grain_per_capita", unit="kg/person/år",
                   description="Spannmål per distriktsinvånare efter Kapitoliums andel och svinn",
-                  quantity=q(b["district_grain_per_capita"], split_src)),
+                  quantity=q(b["district_grain_per_capita"], split_src, intervals.get("districts.grain_per_capita"))),
         Indicator(id="d12.tesserae_exceed_allocation", unit="flagga",
                   description="Är tesserae till D12 större än D12:s del efter befolkning?",
                   quantity=q(b["tesserae_exceed_allocation"], reaping_src + split_src)),

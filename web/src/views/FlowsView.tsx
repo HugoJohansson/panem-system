@@ -3,7 +3,7 @@ import { Sankey } from "../charts/Sankey";
 import { CopyLinkButton, LabelTag, LevelSlider, MarginNote, Section } from "../components/parts";
 import { findScenario, sliders, type Levels, type Results } from "../data";
 import { buildHash, levelsFromParams, parseHash, writeHash } from "../url";
-import { byUnit, mass, NODE_KIND_SV, num } from "../format";
+import { byUnit, mass, NODE_KIND_SV, num, withInterval } from "../format";
 
 export function FlowsView({ results }: { results: Results }) {
   const { sources, flows } = results;
@@ -57,18 +57,25 @@ export function FlowsView({ results }: { results: Results }) {
       <Section
         title="Flöden per år"
         margin={
+          <>
           <MarginNote title="Nyckeltal">
             <dl className="space-y-2">
               {scenario.indicators.map((i) => (
                 <div key={i.id}>
                   <dt>{i.description}</dt>
                   <dd className={`num italic ${i.id === "d12.tesserae_exceed_allocation" && i.quantity.value ? "text-ember" : "text-ink"}`}>
-                    {byUnit(i.quantity.value, i.unit)}
+                    {i.quantity.interval ? withInterval(i.quantity.value, i.quantity.interval, i.unit) : byUnit(i.quantity.value, i.unit)}
                   </dd>
                 </div>
               ))}
             </dl>
           </MarginNote>
+          <MarginNote title="Parentesen">
+            Talet före parentesen är basfallet. Parentesen visar var 90 % av utfallen hamnar när antagandena utanför
+            reglagen varierar inom sina låg–hög-intervall (triangelfördelning med toppen vid bas). Reglagen står kvar på
+            ditt val, men skördens antaganden varierar också. Bara de numeriska antagandena ingår, inte de strukturella.
+          </MarginNote>
+          </>
         }
       >
         <Sankey result={scenario} />

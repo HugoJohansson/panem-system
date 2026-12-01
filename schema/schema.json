@@ -580,11 +580,15 @@
             "$ref": "#/$defs/FlowScenarioResult"
           },
           "type": "array"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/UncertaintyMethod"
         }
       },
       "required": [
         "meta",
         "module",
+        "uncertainty",
         "scenarios"
       ],
       "title": "FlowResultFile",
@@ -657,6 +661,28 @@
         "quantity"
       ],
       "title": "Indicator",
+      "type": "object"
+    },
+    "Interval": {
+      "additionalProperties": false,
+      "description": "Osäkerhetsintervall: 5:e, 50:e och 95:e percentilen när antagandena slumpas.",
+      "properties": {
+        "p05": {
+          "type": "number"
+        },
+        "p50": {
+          "type": "number"
+        },
+        "p95": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "p05",
+        "p50",
+        "p95"
+      ],
+      "title": "Interval",
       "type": "object"
     },
     "MonteCarloCheck": {
@@ -812,8 +838,19 @@
     },
     "Quantity": {
       "additionalProperties": false,
-      "description": "Ett tal i ett resultat, alltid märkt med etikett och de id det bygger på.",
+      "description": "Ett tal i ett resultat, alltid märkt med etikett och de id det bygger på.\n\nvalue är basscenariots värde. interval finns när osäkerheten har räknats för talet.",
       "properties": {
+        "interval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "label": {
           "enum": [
             "kanon",
@@ -837,7 +874,8 @@
       "required": [
         "value",
         "label",
-        "sources"
+        "sources",
+        "interval"
       ],
       "title": "Quantity",
       "type": "object"
@@ -857,11 +895,15 @@
             "$ref": "#/$defs/ReapingScenarioResult"
           },
           "type": "array"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/UncertaintyMethod"
         }
       },
       "required": [
         "meta",
         "module",
+        "uncertainty",
         "scenarios"
       ],
       "title": "ReapingResultFile",
@@ -1091,6 +1133,9 @@
         "description": {
           "type": "string"
         },
+        "interval_all": {
+          "$ref": "#/$defs/Interval"
+        },
         "no_effect": {
           "items": {
             "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
@@ -1111,6 +1156,7 @@
         "description",
         "unit",
         "base_value",
+        "interval_all",
         "bars",
         "no_effect"
       ],
@@ -1132,14 +1178,62 @@
             "$ref": "#/$defs/TornadoOutput"
           },
           "type": "array"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/UncertaintyMethod"
         }
       },
       "required": [
         "meta",
         "method",
+        "uncertainty",
         "outputs"
       ],
       "title": "TornadoResultFile",
+      "type": "object"
+    },
+    "UncertaintyMethod": {
+      "additionalProperties": false,
+      "description": "Hur intervallen i en resultatfil togs fram.\n\nVarje antagande slumpas oberoende ur en triangelfördelning (low, base, high) med toppen\nvid base. Antaganden i held_at_slider_level står på reglagets läge, och de i sampled slumpas.",
+      "properties": {
+        "distribution": {
+          "const": "triangel",
+          "type": "string"
+        },
+        "held_at_slider_level": {
+          "items": {
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "lower_quantile": {
+          "type": "number"
+        },
+        "sampled": {
+          "items": {
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "samples": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "upper_quantile": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "distribution",
+        "samples",
+        "lower_quantile",
+        "upper_quantile",
+        "sampled",
+        "held_at_slider_level"
+      ],
+      "title": "UncertaintyMethod",
       "type": "object"
     },
     "WebSource": {

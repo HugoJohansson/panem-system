@@ -1,5 +1,6 @@
 import { Tornado } from "../charts/Tornado";
 import { MarginNote, Section } from "../components/parts";
+import { intervalOnly, withInterval } from "../format";
 import { assumptionById, type Results } from "../data";
 
 export function TornadoView({ results }: { results: Results }) {
@@ -27,6 +28,11 @@ export function TornadoView({ results }: { results: Results }) {
           Den längsta stapeln är det antagande som är viktigast att få rätt. Där lönar det sig mest att leta efter
           bättre källor. L och H anger utfallet när antagandet står på lågt respektive högt värde.
         </p>
+        <p className="mt-3 max-w-prose">
+          Staplarna visar ett antagande i taget. Den tunna hakparentesen under dem visar i stället var 90 % av utfallen
+          hamnar när alla antaganden varierar samtidigt. Basvärdet kan ligga nära ena kanten av det intervallet, eftersom
+          vissa intervall är ensidiga: ett antagande kan ha samma lågvärde som basvärde men ett högre högvärde.
+        </p>
       </Section>
       {tornado.outputs.map((o) => (
         <Section
@@ -44,6 +50,12 @@ export function TornadoView({ results }: { results: Results }) {
             )
           }
         >
+          <p className="mb-3 font-sans text-[1.02rem] text-ink">
+            Bas <span className="num">{withInterval(o.base_value, null, o.unit)}</span>{" "}
+            <span className="text-coal">
+              (alla antaganden samtidigt: <span className="num">{intervalOnly(o.interval_all, o.unit)}</span>)
+            </span>
+          </p>
           <Tornado output={o} assumptions={byId} />
         </Section>
       ))}

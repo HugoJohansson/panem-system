@@ -3,6 +3,7 @@ import type { BookRef, WebSource } from "../generated/schema";
 import { LabelTag, MarginNote, Section, StatusTag } from "../components/parts";
 import type { Results } from "../data";
 import { num } from "../format";
+import { assumptionById } from "../data";
 
 const REPO = "https://github.com/HugoJohansson/panem-system";
 
@@ -43,6 +44,13 @@ function Table({ children }: { children: ReactNode }) {
 export function SourcesView({ results }: { results: Results }) {
   const { sources } = results;
   const { canon, assumptions, profiles, meta, release_blockers } = sources;
+  const byId = assumptionById(sources);
+  const methods = [
+    { name: "Skörden", u: results.reaping.uncertainty },
+    { name: "Flöden", u: results.flows.uncertainty },
+    { name: "Känslighet", u: results.tornado.uncertainty },
+  ];
+  const names = (ids: string[]) => ids.map((id) => byId.get(id)?.description ?? id);
 
   return (
     <>
@@ -178,6 +186,39 @@ export function SourcesView({ results }: { results: Results }) {
             ))}
           </tbody>
         </Table>
+      </Section>
+
+      <Section
+        title="Osäkerhetsberäkning"
+        margin={
+          <MarginNote>
+            Intervallen gäller bara de numeriska antagandena. De strukturella antagandena varierar inte.
+          </MarginNote>
+        }
+      >
+        <p className="mb-4 max-w-prose">
+          Varje antagande slumpas oberoende ur en triangelfördelning mellan låg och hög, med toppen vid bas. Intervallet
+          är den 5:e till 95:e percentilen av utfallen. Själva talet är fortfarande basfallet.
+        </p>
+        <ul className="space-y-4">
+          {methods.map(({ name, u }) => (
+            <li key={name} className="border-b border-rule pb-3">
+              <div className="font-sans font-semibold">{name}</div>
+              <div className="num text-sm">
+                {u.distribution}, {num(u.samples, 0)} dragningar, percentil {num(u.lower_quantile * 100, 0)} till{" "}
+                {num(u.upper_quantile * 100, 0)}
+              </div>
+              <div className="mt-1 text-sm">
+                <span className="eyebrow mr-1">Slumpas</span>
+                {u.sampled.length ? names(u.sampled).join("; ") : "inga"}
+              </div>
+              <div className="mt-1 text-sm">
+                <span className="eyebrow mr-1">Hålls på reglagets läge</span>
+                {u.held_at_slider_level.length ? names(u.held_at_slider_level).join("; ") : "inga, allt slumpas"}
+              </div>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Section title="Strukturella antaganden" margin={<MarginNote>Antaganden om modellens form. De saknar siffror och ingår därför inte i tornadon.</MarginNote>}>

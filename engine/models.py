@@ -303,12 +303,39 @@ class RunMeta(Strict):
     git_dirty: bool = Field(description="true om arbetskatalogen hade oincheckade ändringar")
 
 
+class Interval(Strict):
+    """Osäkerhetsintervall: 5:e, 50:e och 95:e percentilen när antagandena slumpas."""
+
+    p05: float
+    p50: float
+    p95: float
+
+
+class UncertaintyMethod(Strict):
+    """Hur intervallen i en resultatfil togs fram.
+
+    Varje antagande slumpas oberoende ur en triangelfördelning (low, base, high) med toppen
+    vid base. Antaganden i held_at_slider_level står på reglagets läge, och de i sampled slumpas.
+    """
+
+    distribution: Literal["triangel"]
+    samples: int = Field(ge=1)
+    lower_quantile: float
+    upper_quantile: float
+    sampled: list[Id]
+    held_at_slider_level: list[Id]
+
+
 class Quantity(Strict):
-    """Ett tal i ett resultat, alltid märkt med etikett och de id det bygger på."""
+    """Ett tal i ett resultat, alltid märkt med etikett och de id det bygger på.
+
+    value är basscenariots värde. interval finns när osäkerheten har räknats för talet.
+    """
 
     value: float
     label: Label
     sources: list[Id] = Field(default_factory=list)
+    interval: Interval | None = None
 
 
 class Scenario(Strict):
@@ -363,6 +390,7 @@ class ReapingScenarioResult(Strict):
 class ReapingResultFile(Strict):
     meta: RunMeta
     module: Literal["reaping"]
+    uncertainty: UncertaintyMethod
     scenarios: list[ReapingScenarioResult]
 
 
@@ -400,6 +428,7 @@ class FlowScenarioResult(Strict):
 class FlowResultFile(Strict):
     meta: RunMeta
     module: Literal["flows"]
+    uncertainty: UncertaintyMethod
     scenarios: list[FlowScenarioResult]
 
 
@@ -420,6 +449,7 @@ class TornadoOutput(Strict):
     description: str
     unit: str
     base_value: float
+    interval_all: Interval = Field(description="Alla antaganden slumpas samtidigt, inga reglage hålls fasta.")
     bars: list[TornadoBar]
     no_effect: list[Id]
 
@@ -427,6 +457,7 @@ class TornadoOutput(Strict):
 class TornadoResultFile(Strict):
     meta: RunMeta
     method: Literal["en_i_taget"]
+    uncertainty: UncertaintyMethod
     outputs: list[TornadoOutput]
 
 

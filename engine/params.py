@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from itertools import product
+from typing import Any
 
 from engine.models import AssumptionsFile, Level, Module, Scenario
 
-Values = dict[str, float]
+Values = dict[str, Any]  # tal i basberäkningen, numpy-vektorer i osäkerhetsberäkningen
 
 
 def scenario_id(module: Module, levels: Mapping[str, Level]) -> str:

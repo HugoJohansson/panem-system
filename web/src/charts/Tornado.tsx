@@ -1,5 +1,5 @@
 import type { Assumption, TornadoOutput } from "../generated/schema";
-import { byUnit } from "../format";
+import { byUnit, intervalOnly } from "../format";
 import { useWidth } from "../hooks";
 
 const ROW = 34;
@@ -11,7 +11,7 @@ const PAD = 10;
  */
 export function Tornado({ output, assumptions }: { output: TornadoOutput; assumptions: Map<string, Assumption> }) {
   const [ref, width] = useWidth<HTMLDivElement>();
-  const values = output.bars.flatMap((b) => [b.output_at_low, b.output_at_high]).concat(output.base_value);
+  const values = output.bars.flatMap((b) => [b.output_at_low, b.output_at_high]).concat(output.base_value, output.interval_all.p05, output.interval_all.p95);
   const lo = Math.min(...values);
   const hi = Math.max(...values);
   const span = hi - lo || Math.abs(hi) || 1;
@@ -21,7 +21,8 @@ export function Tornado({ output, assumptions }: { output: TornadoOutput; assump
   const plotR = width - 100;
   const x = (v: number) => plotL + ((v - lo) / span) * (plotR - plotL);
   const rowH = narrow ? ROW + 16 : ROW;
-  const H = output.bars.length * rowH + PAD * 2 + 18;
+  const H = output.bars.length * rowH + PAD * 2 + 18 + 46;
+  const brY = output.bars.length * rowH + PAD + 12;
   const hatchId = `hatch-${output.output_id.replace(/\W/g, "-")}`;
 
   return (
@@ -69,6 +70,21 @@ export function Tornado({ output, assumptions }: { output: TornadoOutput; assump
               </g>
             );
           })}
+          <g>
+            <title>{`90 % av utfallen när alla antaganden varierar samtidigt: ${intervalOnly(output.interval_all, output.unit)}`}</title>
+            <line x1={x(output.interval_all.p05)} x2={x(output.interval_all.p95)} y1={brY} y2={brY} stroke="var(--ember)" strokeWidth={1.6} />
+            <line x1={x(output.interval_all.p05)} x2={x(output.interval_all.p05)} y1={brY - 5} y2={brY + 5} stroke="var(--ember)" strokeWidth={1.6} />
+            <line x1={x(output.interval_all.p95)} x2={x(output.interval_all.p95)} y1={brY - 5} y2={brY + 5} stroke="var(--ember)" strokeWidth={1.6} />
+            <text x={x(output.interval_all.p05) - 6} y={brY} dy="0.32em" textAnchor="end" fontSize={10.5} className="num" fill="var(--coal)">
+              {byUnit(output.interval_all.p05, output.unit)}
+            </text>
+            <text x={x(output.interval_all.p95) + 6} y={brY} dy="0.32em" fontSize={10.5} className="num" fill="var(--coal)">
+              {byUnit(output.interval_all.p95, output.unit)}
+            </text>
+            <text x={(x(output.interval_all.p05) + x(output.interval_all.p95)) / 2} y={brY + 20} textAnchor="middle" fontSize={11} fontStyle="italic" fill="var(--ink)">
+              90 % när allt varierar
+            </text>
+          </g>
         </svg>
       )}
     </div>

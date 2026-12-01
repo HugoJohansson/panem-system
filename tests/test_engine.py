@@ -9,9 +9,10 @@ from engine.flows import flow_result, grain_balance
 from engine.models import Profile
 from engine.montecarlo import simulate, stream
 from engine.params import resolve, scenario_id, scenarios
-from engine.reaping import Bowl, analytic, expected_others
+from engine.reaping import Bowl, analytic, analytic_arrays, p_cumulative
 from engine.rules import ReapingRules
 from engine import tornado
+from engine import uncertainty as unc
 
 
 @pytest.fixture(scope="module")
@@ -60,7 +61,6 @@ def test_bowl_total_by_hand(ctx):
     bowl = Bowl.from_values(base, "flicka")
     assert bowl.cohort_size == pytest.approx(64)
     # Personen 12 år ersätter ett genomsnittligt barn på 12 (2,2 lotter).
-    assert expected_others(rules, bowl, 12) == pytest.approx(3942.4 - 2.2)
     rows = analytic(rules, bowl, ctx["profiles"]["utan_tesserae"])
     assert rows[0].N == pytest.approx(1 + 3942.4 - 2.2)
     assert rows[0].p == pytest.approx(1 / (1 + 3942.4 - 2.2))
@@ -158,8 +158,13 @@ def test_infeasible_tesserae_are_flagged_and_still_balance(ctx):
 # --- tornado ------------------------------------------------------------------
 
 
+def _tornado(ctx):
+    draws = unc.draw(ctx["assumptions"], 1, "global", 2_000)
+    return tornado.run(ctx["assumptions"], tornado.default_outputs(ctx["rules"], ctx["profiles"]), draws)
+
+
 def test_tornado_structure(ctx):
-    outs = tornado.run(ctx["assumptions"], tornado.default_outputs(ctx["rules"], ctx["profiles"]))
+    outs = _tornado(ctx)
     n_assumptions = len(ctx["assumptions"].assumptions)
     for o in outs:
         assert len(o.bars) + len(o.no_effect) == n_assumptions
@@ -169,7 +174,7 @@ def test_tornado_structure(ctx):
 
 def test_tornado_population_cancels_in_coverage(ctx):
     """Både tesserae och behov är proportionella mot befolkningen, så befolkningen tar ut sig själv."""
-    outs = {o.output_id: o for o in tornado.run(ctx["assumptions"], tornado.default_outputs(ctx["rules"], ctx["profiles"]))}
+    outs = {o.output_id: o for o in _tornado(ctx)}
     assert "reaping.population_d12" in outs["flows.d12_tessera_coverage"].no_effect
     assert "flows.capitol_share" in outs["reaping.p_cumulative.katniss_lik"].no_effect
 
@@ -177,3 +182,59 @@ def test_tornado_population_cancels_in_coverage(ctx):
 def test_profile_validator():
     with pytest.raises(ValueError):
         Profile(id="x", label="harlett", description="d", sex="flicka", tesserae_per_year=2, first_tessera_age=None)
+
+
+# --- osäkerhet ----------------------------------------------------------------
+
+
+def test_vectorised_analytic_matches_scalar(ctx):
+    """En formel för både tal och vektorer: varje sampel ska ge samma svar som en skalär körning."""
+    rules, a = ctx["rules"], ctx["assumptions"]
+    draws = unc.draw(a, 5, "test", 20)
+    p = ctx["profiles"]["katniss_lik"]
+    P_vec = analytic_arrays(rules, Bowl.from_values(draws, p.sex), p)["P"]
+    for i in range(20):
+        scalar_vals = {k: float(v[i]) for k, v in draws.items()}
+        rows = analytic(rules, Bowl.from_values(scalar_vals, p.sex), p)
+        assert [r.P for r in rows] == pytest.approx(list(P_vec[i]), rel=1e-12)
+
+
+def test_vectorised_grain_balance_matches_scalar(ctx):
+    rules, a = ctx["rules"], ctx["assumptions"]
+    draws = unc.draw(a, 5, "test", 20)
+    vec = grain_balance(rules, draws)
+    for i in range(20):
+        sc = grain_balance(rules, {k: float(v[i]) for k, v in draws.items()})
+        for key, value in sc.items():
+            assert float(value) == pytest.approx(float(vec[key][i]), rel=1e-12), key
+
+
+def test_draws_respect_bounds_and_are_deterministic(ctx):
+    a = ctx["assumptions"]
+    d1 = unc.draw(a, 9, "x", 5_000)
+    d2 = unc.draw(a, 9, "x", 5_000)
+    for asm in a.assumptions:
+        v = d1[asm.id]
+        assert v.min() >= asm.low and v.max() <= asm.high, asm.id
+        assert (v == d2[asm.id]).all()
+
+
+def test_interval_brackets_base_case(ctx):
+    """Basvärdet ska ligga inom 5–95-intervallet. Toppen i triangelfördelningen är base."""
+    rules, a = ctx["rules"], ctx["assumptions"]
+    p = ctx["profiles"]["katniss_lik"]
+    base = float(p_cumulative(rules, ctx["base"], p))
+    iv = unc.interval(p_cumulative(rules, unc.draw(a, 3, "global", 10_000), p))
+    assert iv.p05 < base < iv.p95
+    assert iv.p05 <= iv.p50 <= iv.p95
+
+
+def test_holding_sliders_narrows_interval(ctx):
+    """Om reglagens antaganden hålls fasta ska det återstående intervallet bli smalare än när allt slumpas."""
+    rules, a = ctx["rules"], ctx["assumptions"]
+    p = ctx["profiles"]["katniss_lik"]
+    draws = unc.draw(a, 3, "global", 10_000)
+    held = {s.id: s.base for s in a.sliders("reaping")}
+    wide = unc.interval(p_cumulative(rules, draws, p))
+    narrow = unc.interval(p_cumulative(rules, unc.with_fixed(draws, held), p))
+    assert (narrow.p95 - narrow.p05) < (wide.p95 - wide.p05)

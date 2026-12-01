@@ -12,6 +12,7 @@ Projektet arbetar i faser. Varje fas avslutas med granskning, och nästa fas bö
 - **Fas 0 klar** (2026-11-30): datakontrakt, YAML-data, schemaexport och tester.
 - **Fas 1 klar** (2026-12-01), väntar på granskning: motorn (skörd, Monte Carlo, spannmålsflöden, tornado) och `build.py`. Beslut B1–B10 finns i [docs/fas-1.md](docs/fas-1.md).
 - **Fas 2 klar** (2026-12-01): webben, CI och publicering på GitHub Pages. Beslut B12–B18 och kända brister finns i [docs/fas-2.md](docs/fas-2.md).
+- **Fas 3 klar** (2026-12-01): osäkerhetsintervall, "tal (p05–p95)". Beslut B20–B25 finns i [docs/fas-3.md](docs/fas-3.md).
 - **Pågår (dec 2026 – jan/feb 2027):** användaren läser böckerna och verifierar kanon enligt [docs/lasguide.md](docs/lasguide.md). Därefter revideras modellen och sidan.
 - Sidan: https://hugojohansson.github.io/panem-system/ (uppdateras vid varje push till main).
 - Designriktningen för fas 2 finns i [docs/design.md](docs/design.md).
@@ -48,6 +49,7 @@ Varje värde har en etikett:
 - Lotter (kanon, preliminärt): `n(ålder) = (ålder − 11) + Σ tesserae tagna t.o.m. det året`. Testfallen Katniss 20, Gale 42 och Madge 5 ska gå igenom.
 - Modellen mäter att bli **dragen**, inte att bli tribut (frivilliga ingår inte).
 - Monte Carlo är en kontroll av den analytiska lösningen, med samma seed varje gång.
+- Osäkerhet: talet är basscenariot, parentesen är 5–95 % när antagandena slumpas (triangel low/base/high, oberoende). Per scenario hålls reglagen fasta, och i tornadons `interval_all` slumpas allt. Formeln finns bara i `analytic_arrays` och `grain_balance`, som fungerar för både tal och vektorer.
 
 ## Scenariobudget
 
@@ -71,10 +73,11 @@ cd web && npm run build                           # samma sak plus typkontroll o
 ## Mappar
 
 ```
-docs/       fas-1.md, fas-2.md (beslut), design.md (webbdesign), lasguide.md (verifiering av kanon)
+docs/       fas-1.md, fas-2.md, fas-3.md (beslut), design.md (webbdesign), lasguide.md (verifiering av kanon)
 data/       canon.yaml, assumptions.yaml, profiles.yaml (indata, versionerade)
 engine/     models.py (kontrakt), rules.py (regler ur kanon), reaping.py, montecarlo.py,
-            flows.py, tornado.py, params.py (scenarier), hashing.py, build.py, export_schema.py
+            flows.py, tornado.py, uncertainty.py (intervall), params.py (scenarier), hashing.py,
+            build.py, export_schema.py
 build.py    tunt skal runt engine/build.py
 schema/     schema.json (genererad)
 tests/      pytest

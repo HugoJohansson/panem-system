@@ -62,3 +62,35 @@ export const NODE_KIND_SV: Record<string, string> = {
   loss: "svinn",
   external: "extern",
 };
+
+const PCT_UNITS = new Set(["andel", "sannolikhet"]);
+const stripPct = (s: string) => s.replace(/\s?%$/, "");
+
+/** Värde med osäkerhetsintervall: "2,80 % (2,21–3,35 %)". Intervallet är förberäknat i Python. */
+export function withInterval(
+  value: number,
+  interval: { p05: number; p95: number } | null | undefined,
+  unit: string,
+  digits?: number,
+): string {
+  if (!interval) return unit === "sannolikhet" || unit === "andel" ? pct(value, digits) : byUnit(value, unit);
+  if (PCT_UNITS.has(unit)) {
+    const d = digits ?? (unit === "andel" ? 1 : 2);
+    return `${pct(value, d)} (${stripPct(pct(interval.p05, d))}–${pct(interval.p95, d)})`;
+  }
+  if (unit === "kg/år") {
+    // Enheten en gång, när båda ändarna visas i ton: "60 800 t/år (33 480–135 451 t/år)"
+    const lo = mass(interval.p05);
+    const hi = mass(interval.p95);
+    const sameTon = lo.endsWith(" t") && hi.endsWith(" t");
+    return `${byUnit(value, unit)} (${sameTon ? lo.slice(0, -2) : `${lo}/år`}–${hi}/år)`;
+  }
+  const f = (v: number) => num(v, Math.abs(v) < 10 ? 3 : 0);
+  return `${f(value)} ${unit} (${f(interval.p05)}–${f(interval.p95)})`;
+}
+
+/** Bara intervallet: "2,21–3,35 %". */
+export function intervalOnly(interval: { p05: number; p95: number }, unit: string, digits?: number): string {
+  const s = withInterval(0, interval, unit, digits);
+  return s.slice(s.indexOf("(") + 1, -1);
+}

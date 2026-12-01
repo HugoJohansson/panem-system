@@ -3,7 +3,7 @@ import { CumulativeChart } from "../charts/CumulativeChart";
 import { CopyLinkButton, LabelTag, LevelSlider, MarginNote, Section } from "../components/parts";
 import { findScenario, sliders, type Levels, type Results } from "../data";
 import { buildHash, levelsFromParams, parseHash, profileFromParams, writeHash } from "../url";
-import { int, pct, pp, profileName, SEX_SV } from "../format";
+import { intervalOnly, int, pct, pp, profileName, SEX_SV, withInterval } from "../format";
 
 export function ReapingView({ results }: { results: Results }) {
   const { sources, reaping } = results;
@@ -92,6 +92,13 @@ export function ReapingView({ results }: { results: Results }) {
               </p>
               <p>Sannolikheten att dras minst en gång. Förutsätter att dragningarna olika år är oberoende.</p>
             </MarginNote>
+            <MarginNote title="Parentesen">
+              <p>
+                Talet före parentesen är basfallet. Parentesen visar var 90 % av utfallen hamnar när de antaganden som
+                inte styrs av reglagen varierar inom sina låg–hög-intervall (triangelfördelning med toppen vid bas). Den
+                gäller bara de numeriska antagandena, inte de strukturella.
+              </p>
+            </MarginNote>
             <MarginNote title="Dragen, inte tribut">
               Modellen mäter sannolikheten att ens lott dras. Frivilliga tas inte med.
             </MarginNote>
@@ -112,6 +119,11 @@ export function ReapingView({ results }: { results: Results }) {
             </button>
           ))}
         </div>
+        <p className="mb-3 max-w-prose font-sans text-[1.05rem] leading-snug text-ink">
+          <span className="font-semibold">{profileName(profile.profile_id)}:</span>{" "}
+          <span className="num text-ember">{withInterval(last.p_cumulative.value, last.p_cumulative.interval, "sannolikhet")}</span>{" "}
+          risk att dras minst en gång mellan {profile.rows[0].age} och {last.age} år.
+        </p>
         <CumulativeChart profiles={scenario.profiles} selected={profile.profile_id} onSelect={(id) => update(levels, id)} />
         <p className="mt-2 text-sm text-coal">
           <LabelTag label="harlett" /> <span className="italic">{meta?.description}</span> Räknas i {SEX_SV[profile.sex]}.
@@ -142,7 +154,7 @@ export function ReapingView({ results }: { results: Results }) {
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-ink text-left">
-                {["Ålder", "Egna lotter nₜ", "Lotter i skålen Nₜ", "Detta år pₜ", "Hittills P"].map((h, i) => (
+                {["Ålder", "Egna lotter nₜ", "Lotter i skålen Nₜ", "Detta år pₜ", "Hittills P", "90 %-intervall"].map((h, i) => (
                   <th key={h} className={`py-1.5 pr-4 font-narrow font-bold uppercase tracking-wide text-coal text-[0.72rem] ${i ? "text-right" : ""}`}>
                     {h}
                   </th>
@@ -158,6 +170,9 @@ export function ReapingView({ results }: { results: Results }) {
                   <td className="num py-1.5 pr-4 text-right italic">{pct(r.p_year.value, 3)}</td>
                   <td className={`num py-1.5 pr-4 text-right italic ${r.age === last.age ? "text-ember" : ""}`}>
                     {pct(r.p_cumulative.value)}
+                  </td>
+                  <td className="num py-1.5 pr-4 text-right italic text-coal whitespace-nowrap">
+                    {r.p_cumulative.interval ? `(${intervalOnly(r.p_cumulative.interval, "sannolikhet")})` : "–"}
                   </td>
                 </tr>
               ))}

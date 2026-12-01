@@ -1,9 +1,9 @@
 import type { ProfileResult } from "../generated/schema";
-import { pct, profileName } from "../format";
+import { intervalOnly, pct, profileName } from "../format";
 import { useWidth } from "../hooks";
 
 const H = 300;
-const M = { top: 16, right: 112, bottom: 36, left: 52 };
+const M = { top: 16, right: 124, bottom: 36, left: 52 };
 
 /** Nästa "jämna" värde uppåt för y-axeln (1, 2 eller 5 · 10^k), så att femtedelarna blir jämna. */
 function niceCeil(x: number): number {
@@ -25,9 +25,16 @@ export function CumulativeChart({
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const ages = profiles[0].rows.map((r) => r.age);
-  const yMax = niceCeil(Math.max(...profiles.flatMap((p) => p.rows.map((r) => r.p_cumulative.value))));
+  const sel = profiles.find((p) => p.profile_id === selected) ?? profiles[0];
+  const yMax = niceCeil(
+    Math.max(
+      ...profiles.flatMap((p) => p.rows.map((r) => r.p_cumulative.value)),
+      ...sel.rows.map((r) => r.p_cumulative.interval?.p95 ?? 0),
+    ),
+  );
+  const band = sel.rows.every((r) => r.p_cumulative.interval) ? sel.rows : null;
   const w = Math.max(width, 280);
-  const right = w < 480 ? 84 : M.right;
+  const right = w < 480 ? 96 : M.right;
   const x = (age: number) => M.left + ((age - ages[0]) / (ages[ages.length - 1] - ages[0])) * (w - M.left - right);
   const y = (v: number) => M.top + (1 - v / yMax) * (H - M.top - M.bottom);
   const yTicks = [0, 0.2, 0.4, 0.6, 0.8, 1].map((f) => f * yMax);
@@ -62,6 +69,20 @@ export function CumulativeChart({
           <text x={w - right} y={H - 4} textAnchor="end" fontSize={11} fill="var(--coal)" fontStyle="italic">
             ålder
           </text>
+          {band && (
+            <path
+              d={
+                band.map((r, i) => `${i ? "L" : "M"}${x(r.age)},${y(r.p_cumulative.interval!.p95)}`).join("") +
+                [...band].reverse().map((r) => `L${x(r.age)},${y(r.p_cumulative.interval!.p05)}`).join("") +
+                "Z"
+              }
+              fill="var(--ember)"
+              fillOpacity={0.16}
+              stroke="none"
+            >
+              <title>90 % av utfallen när övriga antaganden varierar</title>
+            </path>
+          )}
           {ordered.map((p) => {
             const on = p.profile_id === selected;
             const d = p.rows.map((r, i) => `${i ? "L" : "M"}${x(r.age)},${y(r.p_cumulative.value)}`).join("");
@@ -80,6 +101,11 @@ export function CumulativeChart({
                 <text x={x(last.age) + 12} y={end.y + 12} fontSize={11} className="num" fill={on ? "var(--ember)" : "var(--coal)"}>
                   {pct(end.v)}
                 </text>
+                {on && last.p_cumulative.interval && (
+                  <text x={x(last.age) + 12} y={end.y + 25} fontSize={10.5} className="num" fill="var(--coal)">
+                    ({intervalOnly(last.p_cumulative.interval, "sannolikhet")})
+                  </text>
+                )}
               </g>
             );
           })}

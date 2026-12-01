@@ -21,7 +21,7 @@ FILES = {
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     out = tmp_path_factory.mktemp("results")
-    assert build(out, seed=11, draws=2_000, write_schema=False) == 0
+    assert build(out, seed=11, draws=2_000, samples=500, write_schema=False) == 0
     return out
 
 
@@ -38,7 +38,7 @@ def test_meta_has_provenance(built):
 
 
 def test_build_is_deterministic(built, tmp_path):
-    assert build(tmp_path, seed=11, draws=2_000, write_schema=False) == 0
+    assert build(tmp_path, seed=11, draws=2_000, samples=500, write_schema=False) == 0
     for name in FILES:
         assert (tmp_path / name).read_bytes() == (built / name).read_bytes(), name
 
@@ -55,3 +55,23 @@ def test_data_hash_changes_with_data(tmp_path):
     before = data_hash(d)
     (d / "assumptions.yaml").write_text((d / "assumptions.yaml").read_text() + "\n# ändrad\n")
     assert data_hash(d) != before
+
+
+def test_intervals_present_and_ordered(built):
+    from engine.models import FlowResultFile, ReapingResultFile, TornadoResultFile
+
+    r = ReapingResultFile.model_validate_json((built / "reaping.json").read_text())
+    assert r.uncertainty.held_at_slider_level  # reglagen hålls fasta
+    for sc in r.scenarios:
+        for p in sc.profiles:
+            for row in p.rows:
+                iv = row.p_cumulative.interval
+                assert iv is not None and iv.p05 <= iv.p50 <= iv.p95
+    f = FlowResultFile.model_validate_json((built / "flows.json").read_text())
+    for sc in f.scenarios:
+        for ind in sc.indicators:
+            if ind.id != "d12.tesserae_exceed_allocation":
+                assert ind.quantity.interval is not None, ind.id
+    t = TornadoResultFile.model_validate_json((built / "tornado.json").read_text())
+    assert t.uncertainty.held_at_slider_level == []
+    assert all(o.interval_all.p05 <= o.base_value <= o.interval_all.p95 for o in t.outputs)

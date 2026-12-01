@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 from engine.flows import grain_balance
 from engine.models import AssumptionsFile, Profile, TornadoBar, TornadoOutput
+from engine.uncertainty import interval
 from engine.params import Values, resolve
 from engine.reaping import p_cumulative
 from engine.rules import ReapingRules
@@ -25,7 +26,7 @@ class Output:
     id: str
     description: str
     unit: str
-    fn: Callable[[Values], float]
+    fn: Callable[[Values], float]  # fungerar även med vektorer av slumpade antaganden
 
 
 def default_outputs(rules: ReapingRules, profiles: dict[str, Profile]) -> list[Output]:
@@ -52,15 +53,16 @@ def default_outputs(rules: ReapingRules, profiles: dict[str, Profile]) -> list[O
     ]
 
 
-def run(assumptions: AssumptionsFile, outputs: list[Output]) -> list[TornadoOutput]:
+def run(assumptions: AssumptionsFile, outputs: list[Output], draws_all: Values) -> list[TornadoOutput]:
+    """draws_all: alla antaganden slumpade (uncertainty.draw), för det samlade intervallet."""
     base_vals = resolve(assumptions)
     result = []
     for out in outputs:
-        base = out.fn(base_vals)
+        base = float(out.fn(base_vals))
         bars, no_effect = [], []
         for a in assumptions.assumptions:
-            lo = out.fn(resolve(assumptions, overrides={a.id: a.low}))
-            hi = out.fn(resolve(assumptions, overrides={a.id: a.high}))
+            lo = float(out.fn(resolve(assumptions, overrides={a.id: a.low})))
+            hi = float(out.fn(resolve(assumptions, overrides={a.id: a.high})))
             if math.isclose(lo, base, rel_tol=1e-12, abs_tol=1e-15) and math.isclose(
                 hi, base, rel_tol=1e-12, abs_tol=1e-15
             ):
@@ -71,7 +73,7 @@ def run(assumptions: AssumptionsFile, outputs: list[Output]) -> list[TornadoOutp
         result.append(
             TornadoOutput(
                 output_id=out.id, description=out.description, unit=out.unit,
-                base_value=base, bars=bars, no_effect=sorted(no_effect),
+                base_value=base, interval_all=interval(out.fn(draws_all)), bars=bars, no_effect=sorted(no_effect),
             )
         )
     return result
