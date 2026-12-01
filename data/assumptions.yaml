@@ -6,7 +6,8 @@
 #    27 scenarier per modul. Taken ligger i koden (engine/models.py).
 #  - Andelar anges som tal mellan 0 och 1.
 #
-# Scenarier:  reaping 2·3·3 = 18,  flows 3·3 = 9,  totalt 27 förberäknade.
+# Scenarier:  reaping 2·3·3 = 18,  flows 3·3·3 = 27,  totalt 45 förberäknade.
+# Flödesscenarierna räknar med skördens antaganden på basnivå.
 
 schema_version: 1
 
@@ -85,8 +86,48 @@ assumptions:
       levels: [low, base, high]
       ui_label: Tesserae per hushåll
 
-  # ===================== Resursflöden ======================================
-  # Skelett. Den slutliga listan beror på vilken vara som modelleras först (öppen fråga).
+  # ===================== Resursflöden: spannmål (beslut B1) =================
+  - id: flows.grain_output_per_capita
+    module: flows
+    description: Spannmål som spannmålsdistrikten (D9, D11) producerar per år, räknat per invånare i alla distrikt.
+    unit: kg/person/år
+    low: 250
+    base: 400
+    high: 600
+    rationale: >-
+      Världens spannmålsproduktion i dag är omkring 350 kg per person och år (inklusive
+      foder). Panem har storskaligt jordbruk i D11, och kanon antyder överflöd i
+      Kapitolium, så spannet ligger runt och över dagens nivå. Det sätter skalan för
+      hela balansen.
+    anchored_to: [district.9, district.11]
+    slider:
+      levels: [low, base, high]
+      ui_label: Spannmålsproduktion
+
+  - id: flows.grain_need_kg_per_person
+    module: flows
+    description: Spannmålsbehov per person och år om spannmål är basfödan.
+    unit: kg/person/år
+    low: 150
+    base: 200
+    high: 250
+    rationale: >-
+      Omkring 2 000 kcal/dag, varav större delen från spannmål (cirka 3 500 kcal/kg),
+      ger 150–210 kg. Det som inte täcks antas komma från annan mat (jakt, Hob,
+      potatis), som inte modelleras.
+
+  - id: flows.d12_population_share
+    module: flows
+    description: D12:s andel av distriktens sammanlagda befolkning.
+    unit: andel
+    low: 0.01
+    base: 0.04
+    high: 0.08
+    rationale: >-
+      Kanon beskriver D12 som litet och fattigt, men Panems totala befolkning anges
+      inte. Antagandet påverkar bara de absoluta totalerna för Panem, inte D12:s egna
+      andelar. Tornadon ska visa just det.
+
   - id: flows.capitol_share
     module: flows
     description: Andel av ett distrikts produktion som går till Kapitolium.
@@ -116,16 +157,6 @@ assumptions:
     slider:
       levels: [low, base, high]
       ui_label: Spannmål per tessera
-
-  - id: flows.tessera_oil_l
-    module: flows
-    description: Olja per tessera och år.
-    unit: liter/år
-    low: 2
-    base: 5
-    high: 10
-    rationale: Ren gissning i rimlig storleksordning. Ingen kanonsiffra.
-    anchored_to: [tessera.ration]
 
   - id: flows.transport_loss_share
     module: flows
@@ -176,6 +207,22 @@ structural:
     consequence: >-
       Om de unga årskullarna är större ligger fler lotter med låga nummer i skålen.
       Effekten är liten inom ett spann på 7 år.
+
+  - id: reaping.struct.independent_siblings
+    module: reaping
+    description: Varje valbart barn tar tesserae oberoende av sina syskon.
+    consequence: >-
+      Kanon säger inget om syskon som båda är valbara. Om bara det äldsta syskonet tar
+      tesserae blir skålen något mindre än modellen räknar med.
+
+  - id: flows.struct.pro_rata_allocation
+    module: flows
+    description: >-
+      Det spannmål som inte går till Kapitolium fördelas mellan distrikten efter
+      befolkning. Tesserae till D12 tas ur D12:s del.
+    consequence: >-
+      Om tesserae är större än D12:s del flaggas det och mellanskillnaden tas ur
+      övriga distrikts del, så att balansen ändå går ihop.
 
   - id: flows.struct.single_commodity_balance
     module: flows

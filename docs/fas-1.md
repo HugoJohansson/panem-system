@@ -37,7 +37,34 @@ välja det som blir bäst). Allt nedan gäller tills användaren säger något a
 
 ### B4. Designriktningen gäller, se [design.md](design.md)
 
-## Plan för fas 1 (motorn, inget webbgränssnitt)
+## Beslut som togs under fas 1 (2026-12-01)
+
+- **B5. Spannmålsbalansen** (`engine/flows.py`): produktion i D9 och D11 skalas per distriktsinvånare.
+  Därefter går svinn bort, Kapitolium tar sin andel och resten fördelas tillbaka till distrikten efter
+  befolkning. Tesserae till D12 tas ur D12:s del. Om tesserae är större än D12:s del flaggas det
+  (`d12.tesserae_exceed_allocation`), och balansen går ändå ihop.
+  Tre nya antaganden: `flows.grain_output_per_capita` (reglage), `flows.grain_need_kg_per_person` och
+  `flows.d12_population_share`. `flows.tessera_oil_l` ströks, eftersom ingen oljebalans finns än.
+  Scenarier: flöden 27 (3 reglage), skörd 18, totalt 45. Flödesscenarierna räknar med skördens
+  antaganden på base.
+- **B6. Skördens regler läses ur canon.yaml** (`engine/rules.py`). När ett kanonvärde verifieras eller
+  ändras följer motorn med. Regler som motorn inte stöder (t.ex. `entries_carry_over: false`) ger ett
+  fel, inte ett tyst felaktigt resultat.
+- **B7. Analytiskt räknas personen in i skålen** i stället för ett genomsnittligt barn i samma
+  årskull: N_t = n_t + E[övriga].
+- **B8. Tornadon räknar analytiskt** (inte med Monte Carlo, vars brus skulle synas som falsk
+  känslighet). Utfall: P för Katniss-lik, tesseraetäckning i D12 och spannmål till Kapitolium.
+  Antaganden utan effekt listas i `no_effect`, eftersom det också är ett resultat.
+- **B9. results/*.json checkas inte in.** De genereras av `build.py` i CI vid deploy.
+- **B11. Sidan publiceras på GitHub Pages direkt, även med preliminär kanon** (användarens beslut
+  2026-12-01: "vi publiceras oavsett, ändrar med tiden"). CI kör det vanliga `build.py`, inte
+  `--release`. Så länge `sources.json.release_blockers` inte är tom visar webben en tydlig banderoll om
+  att källorna är preliminära, med antalet. Banderollen försvinner automatiskt när listan är tom.
+  `--release` behålls för att märka en helt verifierad version (git-tagg).
+- **B10. Webben läser `results/sources.json`** för reglage, källnoter och etiketter, så att den inte
+  behöver läsa YAML.
+
+## Plan för fas 1 (motorn, inget webbgränssnitt): KLAR 2026-12-01, väntar på granskning
 
 1. `engine/hashing.py`: sha256 över `data/*.yaml` i sorterad ordning, plus git-commit och dirty-flagga.
 2. `engine/reaping.py`: lotter per ålder, E[N_t] per könsskål, p_t och P (kumulativt). Testfallen

@@ -10,7 +10,9 @@ Projektet arbetar i faser. Varje fas avslutas med granskning, och nästa fas bö
 ## Status
 
 - **Fas 0 klar** (2026-11-30): datakontrakt, YAML-data, schemaexport och tester.
-- **Nästa: fas 1 (motorn).** Beslut och plan finns i [docs/fas-1.md](docs/fas-1.md). Läs den först.
+- **Fas 1 klar** (2026-12-01), väntar på granskning: motorn (skörd, Monte Carlo, spannmålsflöden, tornado) och `build.py`. Beslut B1–B10 finns i [docs/fas-1.md](docs/fas-1.md).
+- **Nästa: fas 2 (webben)**, efter godkänd granskning.
+- Kanonvärden verifieras löpande av användaren (kräver böckerna). Det blockerar bara `--release`.
 - Designriktningen för fas 2 finns i [docs/design.md](docs/design.md).
 
 ## Arkitektur, inte förhandlingsbar
@@ -18,7 +20,8 @@ Projektet arbetar i faser. Varje fas avslutas med granskning, och nästa fas bö
 - **All beräkning sker i Python** (`engine/`). Webben (`web/`) läser bara `results/*.json`. Reglagen väljer bland förberäknade scenarier. Ingen formel porteras till TypeScript.
 - **`engine/models.py` är den enda källan** för datakontraktet. `python -m engine.export_schema` skriver `schema/schema.json`, och TS-typerna genereras ur den med json-schema-to-typescript. Redigera aldrig schema.json eller de genererade TS-typerna för hand. Testet `test_schema_json_up_to_date` fäller ett schema som inte är i fas med modellerna.
 - **Varje resultatfil** innehåller `meta` (`RunMeta`): seed, sha256 över `data/*.yaml`, git-commit och `git_dirty`. Ingen tidsstämpel, så att samma indata ger byte-identisk utdata.
-- **`build.py --release`** (fas 1) ska misslyckas om `CanonFile.release_blockers()` inte är tom eller om `git_dirty` är true. Vanliga byggen varnar bara.
+- **`build.py --release`** misslyckas om `CanonFile.release_blockers()` inte är tom, om git är dirty eller om schemat är inaktuellt. Vanliga byggen varnar bara.
+- **Publicering (B11):** GitHub Pages publiceras från det vanliga bygget, även med preliminär kanon. Webben visar då en banderoll om preliminära källor, styrd av `release_blockers` i `results/sources.json`. `--release` märker en helt verifierad version.
 
 ## Etiketter och källor
 
@@ -58,17 +61,21 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python -m engine.export_schema          # skriv schema/schema.json
 .venv/bin/python -m engine.export_schema --check  # avsluta med kod 1 om schemat är inaktuellt
 .venv/bin/pytest
+.venv/bin/python build.py                         # results/*.json (varnar för preliminär kanon)
+.venv/bin/python build.py --release               # vägrar vid preliminär kanon, dirty git eller inaktuellt schema
 ```
 
 ## Mappar
 
 ```
 docs/       fas-1.md (beslut och plan), design.md (webbdesign)
-data/       canon.yaml, assumptions.yaml (indata, versionerade)
-engine/     models.py (kontrakt), data.py (inläsning), export_schema.py. Motorn byggs i fas 1.
+data/       canon.yaml, assumptions.yaml, profiles.yaml (indata, versionerade)
+engine/     models.py (kontrakt), rules.py (regler ur kanon), reaping.py, montecarlo.py,
+            flows.py, tornado.py, params.py (scenarier), hashing.py, build.py, export_schema.py
+build.py    tunt skal runt engine/build.py
 schema/     schema.json (genererad)
 tests/      pytest
-results/    *.json (genererade av motorn, läses av webben)
+results/    sources/reaping/flows/tornado.json (genererade, gitignorerade, läses av webben)
 web/        React + TS + Vite + Tailwind (fas 2+)
 ```
 

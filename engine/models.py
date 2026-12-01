@@ -237,19 +237,60 @@ class AssumptionsFile(Strict):
         return prod(len(a.slider.levels) for a in self.sliders(module))  # type: ignore[union-attr]
 
 
-def check_cross_refs(canon: CanonFile, assumptions: AssumptionsFile) -> list[str]:
-    """Returnerar fel för anchored_to-id som inte finns i canon."""
+# --------------------------------------------------------------------------- #
+# profiles.yaml: vem modellen räknar på. Det är frågor, inte antaganden, så de saknar low/high.
+# --------------------------------------------------------------------------- #
+
+
+class Profile(Strict):
+    id: Id
+    label: Literal["harlett", "antagande"]
+    description: str
+    sex: Sex
+    tesserae_per_year: int = Field(ge=0)
+    first_tessera_age: int | None = Field(default=None, ge=0)
+    based_on: list[Id] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Profile:
+        if (self.tesserae_per_year > 0) != (self.first_tessera_age is not None):
+            raise ValueError(f"{self.id}: first_tessera_age ska anges om och endast om tesserae_per_year > 0")
+        return self
+
+
+class ProfilesFile(Strict):
+    schema_version: Literal[1]
+    profiles: list[Profile] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _unique(self) -> ProfilesFile:
+        ids = [p.id for p in self.profiles]
+        if len(ids) != len(set(ids)):
+            raise ValueError("dubbla id i profiles")
+        return self
+
+
+def check_cross_refs(canon: CanonFile, assumptions: AssumptionsFile, profiles: ProfilesFile | None = None) -> list[str]:
+    """Returnerar fel för referenser (anchored_to, based_on) som inte finns i canon."""
     known = canon.ids()
-    return [
+    errors = [
         f"{a.id}: anchored_to '{ref}' finns inte i canon.yaml"
         for a in assumptions.assumptions
         for ref in a.anchored_to
         if ref not in known
     ]
+    if profiles is not None:
+        errors += [
+            f"{p.id}: based_on '{ref}' finns inte i canon.yaml"
+            for p in profiles.profiles
+            for ref in p.based_on
+            if ref not in known
+        ]
+    return errors
 
 
 # --------------------------------------------------------------------------- #
-# results/*.json. Utkast som låses i fas 1, när motorn finns.
+# results/*.json
 # --------------------------------------------------------------------------- #
 
 
@@ -276,23 +317,41 @@ class Scenario(Strict):
 
 
 class AgeRow(Strict):
-    age: int = Field(ge=12, le=18)
-    entries: int = Field(ge=1, description="n_t: personens lotter i årets skål")
-    bowl_total: Quantity = Field(description="N_t: alla lotter i samma könsskål")
-    p_year: Quantity = Field(description="n_t / N_t")
-    p_cumulative: Quantity = Field(description="1 − Π_{s<=t} (1 − n_s/N_s)")
+    """En rad per valbar ålder.
+
+    entries = n_t, personens lotter. bowl_total = N_t, förväntat antal lotter i samma
+    könsskål (inklusive personens egna). p_year = n_t / N_t.
+    p_cumulative = 1 − Π_{s<=t} (1 − n_s/N_s).
+    """
+
+    age: int = Field(ge=0)
+    entries: int = Field(ge=1)
+    bowl_total: Quantity
+    p_year: Quantity
+    p_cumulative: Quantity
 
 
 class MonteCarloCheck(Strict):
+    """Kontroll av den analytiska lösningen med slumpade hushåll och dragna lotter.
+
+    p_cumulative är andelen simulerade liv där personens lott drogs något år.
+    analytic_gap = p_cumulative − den analytiska sannolikheten vid sista åldern.
+    spread_p05 och spread_p95 visar hur mycket den kumulativa sannolikheten varierar
+    mellan simulerade distrikt, eftersom vilka hushåll som tar tesserae slumpas.
+    """
+
     draws: int = Field(ge=1)
     p_cumulative: float
     std_error: float
+    analytic_gap: float
+    spread_p05: float
+    spread_p95: float
 
 
 class ProfileResult(Strict):
     profile_id: Id
     sex: Sex
-    rows: list[AgeRow] = Field(min_length=7, max_length=7)
+    rows: list[AgeRow] = Field(min_length=1)
     monte_carlo: MonteCarloCheck
 
 
@@ -320,12 +379,22 @@ class FlowLink(Strict):
     quantity: Quantity
 
 
+class Indicator(Strict):
+    """Ett nyckeltal som räknats ut i Python, så att webben aldrig behöver räkna."""
+
+    id: Id
+    description: str
+    unit: str
+    quantity: Quantity
+
+
 class FlowScenarioResult(Strict):
     scenario: Scenario
     commodity: str
     unit: str
     nodes: list[FlowNode]
     links: list[FlowLink]
+    indicators: list[Indicator]
 
 
 class FlowResultFile(Strict):
@@ -340,18 +409,43 @@ class TornadoBar(Strict):
     output_at_high: float
 
 
+class TornadoOutput(Strict):
+    """Ett utfall i känslighetsanalysen.
+
+    bars är sorterade efter |high − low|, störst först. no_effect är antaganden som
+    inte påverkar utfallet alls. De listas, eftersom det också är ett resultat.
+    """
+
+    output_id: Id
+    description: str
+    unit: str
+    base_value: float
+    bars: list[TornadoBar]
+    no_effect: list[Id]
+
+
 class TornadoResultFile(Strict):
     meta: RunMeta
-    output_id: Id
-    output_description: str
-    base_value: float
-    bars: list[TornadoBar] = Field(description="Sorterade efter |high − low|, störst först")
+    method: Literal["en_i_taget"]
+    outputs: list[TornadoOutput]
+
+
+class SourcesFile(Strict):
+    """Alla indata som webben behöver för källnoter, reglage och etiketter, i en fil."""
+
+    meta: RunMeta
+    canon: CanonFile
+    assumptions: AssumptionsFile
+    profiles: ProfilesFile
+    release_blockers: list[Id]
 
 
 # Alla modeller som exporteras till schema.json och vidare till TS.
 EXPORTED_MODELS: tuple[type[BaseModel], ...] = (
     CanonFile,
     AssumptionsFile,
+    ProfilesFile,
+    SourcesFile,
     ReapingResultFile,
     FlowResultFile,
     TornadoResultFile,

@@ -1,0 +1,30 @@
+# Personprofiler: vem modellen räknar på. Validerad mot engine/models.py:ProfilesFile.
+# Profilerna är frågor till modellen, inte antaganden. De har därför ingen low/high och
+# ingår inte i tornadon.
+
+schema_version: 1
+
+profiles:
+  - id: utan_tesserae
+    label: harlett
+    description: Tar aldrig tesserae, som Madge.
+    sex: flicka
+    tesserae_per_year: 0
+    first_tessera_age: null
+    based_on: [test.madge]
+
+  - id: katniss_lik
+    label: harlett
+    description: Tar 3 tesserae per år från 12 år (hushåll med tre personer), som Katniss.
+    sex: flicka
+    tesserae_per_year: 3
+    first_tessera_age: 12
+    based_on: [test.katniss]
+
+  - id: gale_lik
+    label: harlett
+    description: Tar 5 tesserae per år från 12 år (hushåll med fem personer), som Gale.
+    sex: pojke
+    tesserae_per_year: 5
+    first_tessera_age: 12
+    based_on: [test.gale]

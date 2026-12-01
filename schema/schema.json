@@ -2,17 +2,16 @@
   "$defs": {
     "AgeRow": {
       "additionalProperties": false,
+      "description": "En rad per valbar ålder.\n\nentries = n_t, personens lotter. bowl_total = N_t, förväntat antal lotter i samma\nkönsskål (inklusive personens egna). p_year = n_t / N_t.\np_cumulative = 1 − Π_{s<=t} (1 − n_s/N_s).",
       "properties": {
         "age": {
-          "maximum": 18,
-          "minimum": 12,
+          "minimum": 0,
           "type": "integer"
         },
         "bowl_total": {
           "$ref": "#/$defs/Quantity"
         },
         "entries": {
-          "description": "n_t: personens lotter i årets skål",
           "minimum": 1,
           "type": "integer"
         },
@@ -597,6 +596,12 @@
         "commodity": {
           "type": "string"
         },
+        "indicators": {
+          "items": {
+            "$ref": "#/$defs/Indicator"
+          },
+          "type": "array"
+        },
         "links": {
           "items": {
             "$ref": "#/$defs/FlowLink"
@@ -621,19 +626,57 @@
         "commodity",
         "unit",
         "nodes",
-        "links"
+        "links",
+        "indicators"
       ],
       "title": "FlowScenarioResult",
       "type": "object"
     },
+    "Indicator": {
+      "additionalProperties": false,
+      "description": "Ett nyckeltal som räknats ut i Python, så att webben aldrig behöver räkna.",
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "quantity": {
+          "$ref": "#/$defs/Quantity"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "unit",
+        "quantity"
+      ],
+      "title": "Indicator",
+      "type": "object"
+    },
     "MonteCarloCheck": {
       "additionalProperties": false,
+      "description": "Kontroll av den analytiska lösningen med slumpade hushåll och dragna lotter.\n\np_cumulative är andelen simulerade liv där personens lott drogs något år.\nanalytic_gap = p_cumulative − den analytiska sannolikheten vid sista åldern.\nspread_p05 och spread_p95 visar hur mycket den kumulativa sannolikheten varierar\nmellan simulerade distrikt, eftersom vilka hushåll som tar tesserae slumpas.",
       "properties": {
+        "analytic_gap": {
+          "type": "number"
+        },
         "draws": {
           "minimum": 1,
           "type": "integer"
         },
         "p_cumulative": {
+          "type": "number"
+        },
+        "spread_p05": {
+          "type": "number"
+        },
+        "spread_p95": {
           "type": "number"
         },
         "std_error": {
@@ -643,9 +686,72 @@
       "required": [
         "draws",
         "p_cumulative",
-        "std_error"
+        "std_error",
+        "analytic_gap",
+        "spread_p05",
+        "spread_p95"
       ],
       "title": "MonteCarloCheck",
+      "type": "object"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "properties": {
+        "based_on": {
+          "items": {
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "type": "string"
+        },
+        "first_tessera_age": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "type": "string"
+        },
+        "label": {
+          "enum": [
+            "harlett",
+            "antagande"
+          ],
+          "type": "string"
+        },
+        "sex": {
+          "enum": [
+            "flicka",
+            "pojke"
+          ],
+          "type": "string"
+        },
+        "tesserae_per_year": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "description",
+        "sex",
+        "tesserae_per_year",
+        "first_tessera_age",
+        "based_on"
+      ],
+      "title": "Profile",
       "type": "object"
     },
     "ProfileResult": {
@@ -662,8 +768,7 @@
           "items": {
             "$ref": "#/$defs/AgeRow"
           },
-          "maxItems": 7,
-          "minItems": 7,
+          "minItems": 1,
           "type": "array"
         },
         "sex": {
@@ -681,6 +786,28 @@
         "monte_carlo"
       ],
       "title": "ProfileResult",
+      "type": "object"
+    },
+    "ProfilesFile": {
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "items": {
+            "$ref": "#/$defs/Profile"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "schema_version": {
+          "const": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "profiles"
+      ],
+      "title": "ProfilesFile",
       "type": "object"
     },
     "Quantity": {
@@ -854,6 +981,40 @@
       "title": "Slider",
       "type": "object"
     },
+    "SourcesFile": {
+      "additionalProperties": false,
+      "description": "Alla indata som webben behöver för källnoter, reglage och etiketter, i en fil.",
+      "properties": {
+        "assumptions": {
+          "$ref": "#/$defs/AssumptionsFile"
+        },
+        "canon": {
+          "$ref": "#/$defs/CanonFile"
+        },
+        "meta": {
+          "$ref": "#/$defs/RunMeta"
+        },
+        "profiles": {
+          "$ref": "#/$defs/ProfilesFile"
+        },
+        "release_blockers": {
+          "items": {
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "meta",
+        "canon",
+        "assumptions",
+        "profiles",
+        "release_blockers"
+      ],
+      "title": "SourcesFile",
+      "type": "object"
+    },
     "StructuralAssumption": {
       "additionalProperties": false,
       "description": "Antaganden om modellens form. De har inga siffror och ingår därför inte i tornadon.",
@@ -914,11 +1075,11 @@
       "title": "TornadoBar",
       "type": "object"
     },
-    "TornadoResultFile": {
+    "TornadoOutput": {
       "additionalProperties": false,
+      "description": "Ett utfall i känslighetsanalysen.\n\nbars är sorterade efter |high − low|, störst först. no_effect är antaganden som\ninte påverkar utfallet alls. De listas, eftersom det också är ett resultat.",
       "properties": {
         "bars": {
-          "description": "Sorterade efter |high − low|, störst först",
           "items": {
             "$ref": "#/$defs/TornadoBar"
           },
@@ -927,23 +1088,56 @@
         "base_value": {
           "type": "number"
         },
-        "meta": {
-          "$ref": "#/$defs/RunMeta"
-        },
-        "output_description": {
+        "description": {
           "type": "string"
+        },
+        "no_effect": {
+          "items": {
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+            "type": "string"
+          },
+          "type": "array"
         },
         "output_id": {
           "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
           "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "output_id",
+        "description",
+        "unit",
+        "base_value",
+        "bars",
+        "no_effect"
+      ],
+      "title": "TornadoOutput",
+      "type": "object"
+    },
+    "TornadoResultFile": {
+      "additionalProperties": false,
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/RunMeta"
+        },
+        "method": {
+          "const": "en_i_taget",
+          "type": "string"
+        },
+        "outputs": {
+          "items": {
+            "$ref": "#/$defs/TornadoOutput"
+          },
+          "type": "array"
         }
       },
       "required": [
         "meta",
-        "output_id",
-        "output_description",
-        "base_value",
-        "bars"
+        "method",
+        "outputs"
       ],
       "title": "TornadoResultFile",
       "type": "object"
@@ -996,8 +1190,14 @@
     "FlowResultFile": {
       "$ref": "#/$defs/FlowResultFile"
     },
+    "ProfilesFile": {
+      "$ref": "#/$defs/ProfilesFile"
+    },
     "ReapingResultFile": {
       "$ref": "#/$defs/ReapingResultFile"
+    },
+    "SourcesFile": {
+      "$ref": "#/$defs/SourcesFile"
     },
     "TornadoResultFile": {
       "$ref": "#/$defs/TornadoResultFile"

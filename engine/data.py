@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from engine.models import AssumptionsFile, CanonFile
+from engine.models import AssumptionsFile, CanonFile, ProfilesFile
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -27,3 +27,7 @@ def load_canon(path: Path = DATA_DIR / "canon.yaml") -> CanonFile:
 
 def load_assumptions(path: Path = DATA_DIR / "assumptions.yaml") -> AssumptionsFile:
     return AssumptionsFile.model_validate(_read_yaml(path))
+
+
+def load_profiles(path: Path = DATA_DIR / "profiles.yaml") -> ProfilesFile:
+    return ProfilesFile.model_validate(_read_yaml(path))
