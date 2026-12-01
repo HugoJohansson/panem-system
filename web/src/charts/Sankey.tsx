@@ -19,9 +19,9 @@ function splitName(name: string): string[] {
 
 /** Färg per mål: flödet till Kapitolium i accentfärgen, D12:s tesserae i bläck, resten i kol. */
 function linkColor(target: string): { stroke: string; opacity: number } {
-  if (target === "capitol") return { stroke: "var(--ember)", opacity: 0.55 };
+  if (target === "capitol") return { stroke: "var(--red)", opacity: 0.55 };
   if (target === "d12.tesserae") return { stroke: "var(--ink)", opacity: 0.7 };
-  return { stroke: "var(--coal)", opacity: 0.28 };
+  return { stroke: "var(--ink-2)", opacity: 0.28 };
 }
 
 /** d3-sankey beräknar bara layouten. Allt ritas här som SVG. */
@@ -81,15 +81,15 @@ export function Sankey({ result }: { result: FlowScenarioResult }) {
                   y={n.y0}
                   width={(n.x1 ?? 0) - (n.x0 ?? 0)}
                   height={Math.max((n.y1 ?? 0) - (n.y0 ?? 0), 1.5)}
-                  fill={n.kind === "capitol" ? "var(--ember)" : "var(--ink)"}
+                  fill={n.kind === "capitol" ? "var(--red)" : "var(--ink)"}
                 />
                 <text
                   x={isSource ? (n.x0 ?? 0) - 8 : (n.x1 ?? 0) + 8}
                   y={yMid - 2 - (splitName(n.name).length - 1) * 15}
                   textAnchor={isSource ? "end" : "start"}
-                  fontSize={narrow ? 11 : 13}
+                  fontSize={narrow ? 12 : 14}
                   fill="var(--ink)"
-                  className="font-sans"
+                 
                 >
                   {splitName(n.name).map((line, j) => (
                     <tspan key={j} x={isSource ? (n.x0 ?? 0) - 8 : (n.x1 ?? 0) + 8} dy={j ? 15 : 0}>
@@ -102,7 +102,7 @@ export function Sankey({ result }: { result: FlowScenarioResult }) {
                   y={yMid + 13}
                   textAnchor={isSource ? "end" : "start"}
                   fontSize={11}
-                  fill="var(--coal)"
+                  fill="var(--ink-2)"
                   className="num"
                 >
                   {mass(n.value ?? 0)}/år

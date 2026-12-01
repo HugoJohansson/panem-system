@@ -1,5 +1,6 @@
 import type { ProfileResult } from "../generated/schema";
 import { intervalOnly, pct, profileName } from "../format";
+import { HandNote } from "../components/Hand";
 import { useWidth } from "../hooks";
 
 const H = 300;
@@ -55,18 +56,18 @@ export function CumulativeChart({
         <svg width={w} height={H} role="img" aria-label="Kumulativ sannolikhet att dras, per ålder och profil" className="block">
           {yTicks.map((t) => (
             <g key={t}>
-              <line x1={M.left} x2={w - right} y1={y(t)} y2={y(t)} stroke="var(--rule)" strokeWidth={t === 0 ? 1 : 0.6} />
-              <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="num" fontSize={11} fill="var(--coal)">
+              <line x1={M.left} x2={w - right} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--ink)" : "var(--rule)"} strokeWidth={t === 0 ? 1 : 0.6} />
+              <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="num" fontSize={11} fill="var(--ink-2)">
                 {pct(t, t === 0 ? 0 : 1)}
               </text>
             </g>
           ))}
           {ages.map((a) => (
-            <text key={a} x={x(a)} y={H - M.bottom + 18} textAnchor="middle" className="num" fontSize={11} fill="var(--coal)">
+            <text key={a} x={x(a)} y={H - M.bottom + 18} textAnchor="middle" className="num" fontSize={11} fill="var(--ink-2)">
               {a}
             </text>
           ))}
-          <text x={w - right} y={H - 4} textAnchor="end" fontSize={11} fill="var(--coal)" fontStyle="italic">
+          <text x={w - right} y={H - 4} textAnchor="end" fontSize={13} fill="var(--ink-2)" className="sc">
             ålder
           </text>
           {band && (
@@ -76,7 +77,7 @@ export function CumulativeChart({
                 [...band].reverse().map((r) => `L${x(r.age)},${y(r.p_cumulative.interval!.p05)}`).join("") +
                 "Z"
               }
-              fill="var(--ember)"
+              fill="var(--red)"
               fillOpacity={0.16}
               stroke="none"
             >
@@ -90,25 +91,33 @@ export function CumulativeChart({
             const last = p.rows[p.rows.length - 1];
             return (
               <g key={p.profile_id} onClick={() => onSelect(p.profile_id)} className="cursor-pointer">
-                <path d={d} fill="none" stroke={on ? "var(--ember)" : "var(--coal)"} strokeWidth={on ? 2.5 : 1.4} />
+                <path d={d} fill="none" stroke={on ? "var(--red)" : "var(--ink-2)"} strokeWidth={on ? 2.5 : 1.4} />
                 {p.rows.map((r) => (
-                  <circle key={r.age} cx={x(r.age)} cy={y(r.p_cumulative.value)} r={on ? 3.2 : 2.2} fill={on ? "var(--ember)" : "var(--coal)"} />
+                  <circle key={r.age} cx={x(r.age)} cy={y(r.p_cumulative.value)} r={on ? 3.2 : 2.2} fill={on ? "var(--red)" : "var(--ink-2)"} />
                 ))}
                 <line x1={x(last.age) + 4} x2={x(last.age) + 10} y1={y(last.p_cumulative.value)} y2={end.y} stroke="var(--rule)" />
-                <text x={x(last.age) + 12} y={end.y - 2} fontSize={12} fontStyle="italic" fill={on ? "var(--ink)" : "var(--coal)"}>
+                <text x={x(last.age) + 12} y={end.y - 2} fontSize={14} fontStyle="italic" fill={on ? "var(--ink)" : "var(--ink-2)"}>
                   {profileName(p.profile_id)}
                 </text>
-                <text x={x(last.age) + 12} y={end.y + 12} fontSize={11} className="num" fill={on ? "var(--ember)" : "var(--coal)"}>
+                <text x={x(last.age) + 12} y={end.y + 12} fontSize={11} className="num" fill={on ? "var(--red)" : "var(--ink-2)"}>
                   {pct(end.v)}
                 </text>
                 {on && last.p_cumulative.interval && (
-                  <text x={x(last.age) + 12} y={end.y + 25} fontSize={10.5} className="num" fill="var(--coal)">
+                  <text x={x(last.age) + 12} y={end.y + 25} fontSize={10.5} className="num" fill="var(--ink-2)">
                     ({intervalOnly(last.p_cumulative.interval, "sannolikhet")})
                   </text>
                 )}
               </g>
             );
           })}
+          <HandNote
+            x={x(sel.rows[sel.rows.length - 1].age) - 140}
+            y={y(sel.rows[sel.rows.length - 1].p_cumulative.value) + 52}
+            text={`${profileName(sel.profile_id)}, ${sel.rows[sel.rows.length - 1].age} år`}
+            to={[x(sel.rows[sel.rows.length - 1].age) - 7, y(sel.rows[sel.rows.length - 1].p_cumulative.value) + 6]}
+            anchor="start"
+            bend={-0.2}
+          />
         </svg>
       )}
     </div>

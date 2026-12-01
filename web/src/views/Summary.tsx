@@ -1,23 +1,19 @@
 import type { ReactNode } from "react";
-import { MarginNote, Section } from "../components/parts";
+import { Sidenote } from "../components/Sidenote";
 import { assumptionById, defaultLevels, findScenario, sliders, type Results } from "../data";
 import { int, withInterval } from "../format";
 
-const go = (tab: string) => () => {
-  window.location.hash = tab;
-};
-
-function Finding({ children, tab, label }: { children: ReactNode; tab: string; label: string }) {
+function Finding({ children, tab, label, onGo }: { children: ReactNode; tab: string; label: string; onGo: (id: string) => void }) {
   return (
-    <li className="leading-snug">
+    <li>
       {children}{" "}
       <a
         href={`#${tab}`}
         onClick={(e) => {
           e.preventDefault();
-          go(tab)();
+          onGo(tab);
         }}
-        className="whitespace-nowrap font-sans text-sm"
+        className="more"
       >
         {label} →
       </a>
@@ -27,7 +23,8 @@ function Finding({ children, tab, label }: { children: ReactNode; tab: string; l
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1).replace(/\.$/, "");
 
-export function Summary({ results }: { results: Results }) {
+/** Sammanfattningen i papperets stil. Samma uppslag som tidigare, inga beräkningar. */
+export function Summary({ results, onGo }: { results: Results; onGo: (id: string) => void }) {
   const { sources, reaping, flows, tornado } = results;
   const rs = findScenario(reaping.scenarios, defaultLevels(sliders(sources, "reaping")));
   const fs = findScenario(flows.scenarios, defaultLevels(sliders(sources, "flows")));
@@ -57,46 +54,40 @@ export function Summary({ results }: { results: Results }) {
   const fmt = (i: typeof cov) => (i ? withInterval(i.quantity.value, i.quantity.interval, i.unit) : "–");
 
   return (
-    <Section
-      eyebrow="I korthet"
-      title="Vad modellen visar"
-      margin={
-        <>
-          <MarginNote>
+    <aside className="abstract" aria-labelledby="abstract-h">
+      <h2 id="abstract-h" className="sc">Sammanfattning</h2>
+      <ul>
+        <Finding tab="skorden" label="Avsnitt 1" onGo={onGo}>
+          En Katniss-lik flicka i D12 löper <span className="num mark">{risk("katniss_lik")}</span> risk att dras minst en
+          gång mellan {first} och {last} år. Utan tesserae: <span className="num">{risk("utan_tesserae")}</span>. Gale-lik:{" "}
+          <span className="num">{risk("gale_lik")}</span>.
+          <Sidenote>
             Talet före parentesen är basfallet. Parentesen visar var 90 % av utfallen hamnar när antagandena varierar.
-          </MarginNote>
-          <MarginNote>
-            Gränserna beror på hur vi antar att värdena fördelar sig mellan lågt och högt. Slutsatserna står sig med
-            andra rimliga val, men gränserna flyttar sig något.
-          </MarginNote>
-        </>
-      }
-    >
-      <ul className="list-none space-y-2.5 p-0 text-[0.97rem]">
-        <Finding tab="skorden" label="Se Skörden">
-          En Katniss-lik flicka i D12 löper <span className="num text-ember">{risk("katniss_lik")}</span> risk att dras
-          minst en gång mellan {first} och {last} år. Utan tesserae: <span className="num">{risk("utan_tesserae")}</span>.
-          Gale-lik: <span className="num">{risk("gale_lik")}</span>.
+          </Sidenote>
         </Finding>
-        <Finding tab="skorden" label="Se Skörden">
+        <Finding tab="skorden" label="Avsnitt 1" onGo={onGo}>
           Tesserae ger mat men kostar lotter: vid {last} år har en Katniss-lik profil{" "}
           <span className="num">{lastRow("katniss_lik") ? int(lastRow("katniss_lik")!.entries) : "–"}</span> lotter i
           skålen, mot <span className="num">{lastRow("utan_tesserae") ? int(lastRow("utan_tesserae")!.entries) : "–"}</span>{" "}
           utan tesserae.
         </Finding>
-        <Finding tab="kanslighet" label="Se Känslighet">
+        <Finding tab="kanslighet" label="Avsnitt 3" onGo={onGo}>
           Det antagande som påverkar risken mest är: {topDesc ? lower(topDesc) : "–"}.{" "}
           {popNoEffect
             ? "Befolkningen i D12 påverkar inte risken."
             : popIdx >= 0 && out
               ? `Befolkningen i D12 kommer på plats ${popIdx + 1} av ${out.bars.length}.`
               : ""}
+          <Sidenote>
+            Gränserna beror på hur vi antar att värdena fördelar sig mellan lågt och högt. Slutsatserna står sig med andra
+            rimliga val, men gränserna flyttar sig något.
+          </Sidenote>
         </Finding>
-        <Finding tab="floden" label="Se Flöden">
-          Tesserae täcker <span className="num">{fmt(cov)}</span> av D12:s spannmålsbehov. Efter Kapitoliums andel
-          finns <span className="num">{fmt(pc)}</span> spannmål kvar till distrikten.
+        <Finding tab="floden" label="Avsnitt 2" onGo={onGo}>
+          Tesserae täcker <span className="num">{fmt(cov)}</span> av D12:s spannmålsbehov. Efter Kapitoliums andel finns{" "}
+          <span className="num">{fmt(pc)}</span> spannmål kvar till distrikten.
         </Finding>
       </ul>
-    </Section>
+    </aside>
   );
 }

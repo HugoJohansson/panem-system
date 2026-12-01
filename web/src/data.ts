@@ -19,18 +19,23 @@ export interface Results {
   tornado: TornadoResultFile;
 }
 
-async function get<T>(name: string): Promise<T> {
+export const RESULT_FILES = ["sources", "reaping", "flows", "tornado"] as const;
+
+async function get<T>(name: string, onFileLoaded?: (name: string) => void): Promise<T> {
   const res = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`);
   if (!res.ok) throw new Error(`${name}.json: HTTP ${res.status}`);
-  return (await res.json()) as T;
+  const json = (await res.json()) as T;
+  onFileLoaded?.(name);
+  return json;
 }
 
-export async function loadResults(): Promise<Results> {
+/** onFileLoaded anropas med filens namn (utan .json) när just den filen har lästs. */
+export async function loadResults(onFileLoaded?: (name: string) => void): Promise<Results> {
   const [sources, reaping, flows, tornado] = await Promise.all([
-    get<SourcesFile>("sources"),
-    get<ReapingResultFile>("reaping"),
-    get<FlowResultFile>("flows"),
-    get<TornadoResultFile>("tornado"),
+    get<SourcesFile>("sources", onFileLoaded),
+    get<ReapingResultFile>("reaping", onFileLoaded),
+    get<FlowResultFile>("flows", onFileLoaded),
+    get<TornadoResultFile>("tornado", onFileLoaded),
   ]);
   return { sources, reaping, flows, tornado };
 }
