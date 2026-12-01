@@ -86,9 +86,10 @@ def flow_result(rules: ReapingRules, vals: Values, scenario: Scenario) -> FlowSc
     def q(value: float, extra: list[str]) -> Quantity:
         return Quantity(value=value, label="harlett", sources=sorted(set(extra)))
 
+    # Ordningen styr Sankey-layouten: samma ordning som noderna, så att banden inte korsar varandra.
     links_raw = [
-        ("grain.producers", "grain.loss", b["loss"], prod_src + ["flows.transport_loss_share"]),
         ("grain.producers", "capitol", b["capitol"], split_src),
+        ("grain.producers", "grain.loss", b["loss"], prod_src + ["flows.transport_loss_share"]),
         ("grain.producers", "districts.other", b["others"], split_src + D12_TESSERAE_SOURCES),
         ("grain.producers", "d12.tesserae", b["d12_tesserae"], D12_TESSERAE_SOURCES + ["flows.tessera_grain_kg"]),
         ("grain.producers", "d12.other", b["d12_other"], split_src + ["flows.tessera_grain_kg"]),
@@ -129,7 +130,7 @@ def flow_result(rules: ReapingRules, vals: Values, scenario: Scenario) -> FlowSc
                   description="Spannmål per distriktsinvånare efter Kapitoliums andel och svinn",
                   quantity=q(b["district_grain_per_capita"], split_src)),
         Indicator(id="d12.tesserae_exceed_allocation", unit="flagga",
-                  description="1 om tesserae till D12 är större än D12:s del efter befolkning",
+                  description="Är tesserae till D12 större än D12:s del efter befolkning?",
                   quantity=q(b["tesserae_exceed_allocation"], reaping_src + split_src)),
     ]
     return FlowScenarioResult(scenario=scenario, commodity="spannmal", unit="kg/år",

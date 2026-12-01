@@ -11,8 +11,9 @@ Projektet arbetar i faser. Varje fas avslutas med granskning, och nästa fas bö
 
 - **Fas 0 klar** (2026-11-30): datakontrakt, YAML-data, schemaexport och tester.
 - **Fas 1 klar** (2026-12-01), väntar på granskning: motorn (skörd, Monte Carlo, spannmålsflöden, tornado) och `build.py`. Beslut B1–B10 finns i [docs/fas-1.md](docs/fas-1.md).
-- **Nästa: fas 2 (webben)**, efter godkänd granskning.
-- Kanonvärden verifieras löpande av användaren (kräver böckerna). Det blockerar bara `--release`.
+- **Fas 2 klar** (2026-12-01): webben, CI och publicering på GitHub Pages. Beslut B12–B18 och kända brister finns i [docs/fas-2.md](docs/fas-2.md).
+- **Pågår (dec 2026 – jan/feb 2027):** användaren läser böckerna och verifierar kanon enligt [docs/lasguide.md](docs/lasguide.md). Därefter revideras modellen och sidan.
+- Sidan: https://hugojohansson.github.io/panem-system/ (uppdateras vid varje push till main).
 - Designriktningen för fas 2 finns i [docs/design.md](docs/design.md).
 
 ## Arkitektur, inte förhandlingsbar
@@ -63,12 +64,14 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/pytest
 .venv/bin/python build.py                         # results/*.json (varnar för preliminär kanon)
 .venv/bin/python build.py --release               # vägrar vid preliminär kanon, dirty git eller inaktuellt schema
+cd web && npm install && npm run dev              # genererar TS-typer, kopierar results/, startar Vite (/panem-system/)
+cd web && npm run build                           # samma sak plus typkontroll och produktionsbygge
 ```
 
 ## Mappar
 
 ```
-docs/       fas-1.md (beslut och plan), design.md (webbdesign)
+docs/       fas-1.md, fas-2.md (beslut), design.md (webbdesign), lasguide.md (verifiering av kanon)
 data/       canon.yaml, assumptions.yaml, profiles.yaml (indata, versionerade)
 engine/     models.py (kontrakt), rules.py (regler ur kanon), reaping.py, montecarlo.py,
             flows.py, tornado.py, params.py (scenarier), hashing.py, build.py, export_schema.py
@@ -76,7 +79,8 @@ build.py    tunt skal runt engine/build.py
 schema/     schema.json (genererad)
 tests/      pytest
 results/    sources/reaping/flows/tornado.json (genererade, gitignorerade, läses av webben)
-web/        React + TS + Vite + Tailwind (fas 2+)
+web/        React + TS + Vite + Tailwind. src/generated/ och public/data/ genereras och checkas inte in
+.github/    workflows/pages.yml: test, bygge och publicering på Pages
 ```
 
 ## Arbetssätt

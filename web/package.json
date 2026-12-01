@@ -1,0 +1,33 @@
+{
+  "name": "panem-system-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "gen:types": "json2ts -i ../schema/schema.json -o src/generated/schema.ts",
+    "sync:data": "node scripts/sync-results.mjs",
+    "prepare:all": "npm run gen:types && npm run sync:data",
+    "dev": "npm run prepare:all && vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run prepare:all && tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@radix-ui/react-slider": "^1.6.1",
+    "@radix-ui/react-tabs": "^1.2.1",
+    "d3-sankey": "^0.12.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/d3-sankey": "^0.12.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "json-schema-to-typescript": "^16.0.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

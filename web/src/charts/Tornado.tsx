@@ -1,0 +1,76 @@
+import type { Assumption, TornadoOutput } from "../generated/schema";
+import { byUnit } from "../format";
+import { useWidth } from "../hooks";
+
+const ROW = 34;
+const PAD = 10;
+
+/**
+ * Ett tornadodiagram. Varje stapel går mellan utfallet när antagandet är lågt och när det
+ * är högt. Alla staplar är skrafferade, eftersom alla variationer kommer från antaganden.
+ */
+export function Tornado({ output, assumptions }: { output: TornadoOutput; assumptions: Map<string, Assumption> }) {
+  const [ref, width] = useWidth<HTMLDivElement>();
+  const values = output.bars.flatMap((b) => [b.output_at_low, b.output_at_high]).concat(output.base_value);
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const span = hi - lo || Math.abs(hi) || 1;
+  const narrow = width < 560;
+  const labelW = narrow ? 0 : Math.min(220, width * 0.3);
+  const plotL = labelW + 100;
+  const plotR = width - 100;
+  const x = (v: number) => plotL + ((v - lo) / span) * (plotR - plotL);
+  const rowH = narrow ? ROW + 16 : ROW;
+  const H = output.bars.length * rowH + PAD * 2 + 18;
+  const hatchId = `hatch-${output.output_id.replace(/\W/g, "-")}`;
+
+  return (
+    <div ref={ref} className="w-full">
+      {width > 0 && (
+        <svg width={width} height={H} role="img" aria-label={`Tornado: ${output.description}`} className="block">
+          <defs>
+            <pattern id={hatchId} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="var(--paper-2)" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="var(--coal)" strokeWidth="1.3" />
+            </pattern>
+          </defs>
+          <line x1={x(output.base_value)} x2={x(output.base_value)} y1={4} y2={H - 16} stroke="var(--ink)" strokeWidth={1} />
+          <text x={x(output.base_value)} y={H - 2} textAnchor="middle" fontSize={11} className="num" fill="var(--ink)">
+            bas {byUnit(output.base_value, output.unit)}
+          </text>
+          {output.bars.map((b, i) => {
+            const a = assumptions.get(b.assumption_id);
+            const top = PAD + i * rowH + (narrow ? 16 : 0);
+            const x0 = x(Math.min(b.output_at_low, b.output_at_high));
+            const x1 = x(Math.max(b.output_at_low, b.output_at_high));
+            const lowIsLeft = b.output_at_low <= b.output_at_high;
+            const label = a?.slider?.ui_label ?? a?.description ?? b.assumption_id;
+            return (
+              <g key={b.assumption_id}>
+                <title>{`${a?.description ?? b.assumption_id}\nlåg (${a?.low}): ${byUnit(b.output_at_low, output.unit)}\nhög (${a?.high}): ${byUnit(b.output_at_high, output.unit)}`}</title>
+                {narrow ? (
+                  <text x={0} y={top - 4} fontSize={12} fill="var(--ink)" className="font-sans">
+                    {label}
+                  </text>
+                ) : (
+                  <foreignObject x={0} y={top} width={labelW - 8} height={ROW}>
+                    <div className="flex h-full items-center text-[12.5px] leading-tight font-sans text-ink">{label}</div>
+                  </foreignObject>
+                )}
+                <rect x={x0} y={top + 7} width={Math.max(x1 - x0, 1.5)} height={ROW - 14} fill={`url(#${hatchId})`} stroke="var(--coal)" strokeWidth={0.8} />
+                <text x={x0 - 6} y={top + ROW / 2} dy="0.32em" textAnchor="end" fontSize={10.5} className="num" fill="var(--coal)">
+                  {byUnit(Math.min(b.output_at_low, b.output_at_high), output.unit)}
+                  <tspan fontStyle="italic"> {lowIsLeft ? "L" : "H"}</tspan>
+                </text>
+                <text x={x1 + 6} y={top + ROW / 2} dy="0.32em" fontSize={10.5} className="num" fill="var(--coal)">
+                  <tspan fontStyle="italic">{lowIsLeft ? "H" : "L"} </tspan>
+                  {byUnit(Math.max(b.output_at_low, b.output_at_high), output.unit)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      )}
+    </div>
+  );
+}

@@ -6,3 +6,5 @@ node_modules/
 web/dist/
 .DS_Store
 results/*.json
+web/src/generated/
+web/public/data/

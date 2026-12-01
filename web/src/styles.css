@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* Designtokens (docs/design.md). Kapitoliums register: papper, bläck, kol och en enda accent. */
+:root {
+  --paper: #f2eee6;
+  --paper-2: #e8e2d5;
+  --ink: #1c1b19;
+  --coal: #4a4844;
+  --rule: #cfc8bb;
+  --ember: #b5401f;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161513;
+    --paper-2: #201e1b;
+    --ink: #ece6da;
+    --coal: #a39e94;
+    --rule: #3a3733;
+    --ember: #d4613c;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-coal: var(--coal);
+  --color-rule: var(--rule);
+  --color-ember: var(--ember);
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-narrow: "Archivo Narrow", "Archivo", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Alla tal: monospace med siffror i fast bredd. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Etikett: antagande = skraffering. Ett mönster, inte en färggradient. */
+.hatch {
+  background-image: repeating-linear-gradient(135deg, var(--coal) 0 1px, transparent 1px 5px);
+}
+
+.eyebrow {
+  font-family: var(--font-narrow);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--coal);
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-color: var(--ember);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
