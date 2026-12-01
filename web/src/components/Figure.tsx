@@ -18,7 +18,7 @@ export function Figure({
 }) {
   const label = (
     <>
-      <span className="fig-label sc">{kind === "figur" ? "Figur" : "Tabell"} {n}.</span>{" "}
+      <span className="fig-label">{kind === "figur" ? "Figur" : "Tabell"} {n}.</span>{" "}
     </>
   );
   const cap = (

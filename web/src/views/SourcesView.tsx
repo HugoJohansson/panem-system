@@ -83,7 +83,7 @@ export function SourcesView({ results }: { results: Results }) {
       </p>
       <p>Inga citat ur böckerna ingår. Reglerna är skrivna med egna ord.</p>
 
-      <h3 className="sc" id="kallforteckning">Källförteckning</h3>
+      <h3 id="kallforteckning">Källförteckning</h3>
       <ol className="refs">
         {list.map((e) => {
           const book = bookRef(e.book_ref);
@@ -99,7 +99,7 @@ export function SourcesView({ results }: { results: Results }) {
                 <a href={e.web_source.url} target="_blank" rel="noreferrer" title={e.web_source.accessed ? `kontrollerad ${e.web_source.accessed}` : "länken är inte kontrollerad"}>
                   {e.web_source.title}
                 </a>
-                {!e.web_source.accessed && <span style={{ color: "var(--red)" }}> *</span>}
+                {!e.web_source.accessed && <span> *</span>}
                 {e.note && <span style={{ display: "block", color: "var(--ink-2)", fontSize: "0.86rem" }}>{e.note}</span>}
                 <span className="num" style={{ display: "block", color: "var(--ink-2)", fontSize: "0.72rem" }}>{e.id}</span>
               </span>
@@ -108,7 +108,7 @@ export function SourcesView({ results }: { results: Results }) {
         })}
       </ol>
       <p style={{ fontSize: "0.88rem", color: "var(--ink-2)" }}>
-        <span style={{ color: "var(--red)" }}>*</span> Webblänken är inte kontrollerad.
+        <span>*</span> Webblänken är inte kontrollerad.
       </p>
 
       <Figure
@@ -174,7 +174,7 @@ export function SourcesView({ results }: { results: Results }) {
         </Table>
       </Figure>
 
-      <h3 className="sc">Antaganden</h3>
+      <h3>Antaganden</h3>
       <p>Varje antagande har ett lågt värde, ett basvärde och ett högt värde. Alla ingår i tornadon.</p>
       <Figure kind="tabell" n={6} id="tabell-6" caption="Antaganden med låg, bas och hög, och vilket reglage de hör till." wide={false}>
         <Table>
@@ -207,7 +207,7 @@ export function SourcesView({ results }: { results: Results }) {
         </Table>
       </Figure>
 
-      <h3 className="sc">Osäkerhetsberäkning</h3>
+      <h3>Osäkerhetsberäkning</h3>
       <p>
         Varje antagande slumpas oberoende ur en triangelfördelning mellan låg och hög, med toppen vid bas. Intervallet är
         den 5:e till 95:e percentilen av utfallen. Själva talet är fortfarande basfallet.
@@ -230,7 +230,7 @@ export function SourcesView({ results }: { results: Results }) {
         ))}
       </ul>
 
-      <h3 className="sc">Strukturella antaganden</h3>
+      <h3>Strukturella antaganden</h3>
       <p>Antaganden om modellens form. De saknar siffror och ingår därför inte i tornadon.</p>
       <ul style={{ listStyle: "none", padding: 0 }}>
         {assumptions.structural.map((s) => (
@@ -243,7 +243,7 @@ export function SourcesView({ results }: { results: Results }) {
         ))}
       </ul>
 
-      <h3 className="sc">Profiler</h3>
+      <h3>Profiler</h3>
       <ul style={{ listStyle: "none", padding: 0, fontSize: "0.95rem" }}>
         {profiles.profiles.map((p) => (
           <li key={p.id} style={{ marginBottom: "0.4rem" }}>
@@ -252,7 +252,7 @@ export function SourcesView({ results }: { results: Results }) {
         ))}
       </ul>
 
-      <h3 className="sc">Härkomst för det här bygget</h3>
+      <h3>Härkomst för det här bygget</h3>
       <dl className="num" style={{ display: "grid", gridTemplateColumns: "auto 1fr", columnGap: "1.5rem", rowGap: "0.2rem" }}>
         <dt style={{ color: "var(--ink-2)" }}>seed</dt>
         <dd style={{ margin: 0 }}>{meta.seed}</dd>
@@ -261,7 +261,7 @@ export function SourcesView({ results }: { results: Results }) {
         <dt style={{ color: "var(--ink-2)" }}>git-commit</dt>
         <dd style={{ margin: 0, wordBreak: "break-all" }}>
           <a href={`${REPO}/commit/${meta.git_commit}`}>{meta.git_commit.slice(0, 10)}</a>
-          {meta.git_dirty && <span style={{ color: "var(--red)" }}> (oincheckade ändringar)</span>}
+          {meta.git_dirty && <span> (oincheckade ändringar)</span>}
         </dd>
         <dt style={{ color: "var(--ink-2)" }}>motor</dt>
         <dd style={{ margin: 0 }}>{meta.engine_version}</dd>

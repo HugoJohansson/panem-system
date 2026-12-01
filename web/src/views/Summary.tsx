@@ -6,7 +6,7 @@ import { int, withInterval } from "../format";
 function Finding({ children, tab, label, onGo }: { children: ReactNode; tab: string; label: string; onGo: (id: string) => void }) {
   return (
     <li>
-      {children}{" "}
+      {children} (
       <a
         href={`#${tab}`}
         onClick={(e) => {
@@ -15,8 +15,9 @@ function Finding({ children, tab, label, onGo }: { children: ReactNode; tab: str
         }}
         className="more"
       >
-        {label} →
+        {label}
       </a>
+      )
     </li>
   );
 }
@@ -55,9 +56,9 @@ export function Summary({ results, onGo }: { results: Results; onGo: (id: string
 
   return (
     <aside className="abstract" aria-labelledby="abstract-h">
-      <h2 id="abstract-h" className="sc">Sammanfattning</h2>
+      <h2 id="abstract-h">Sammanfattning</h2>
       <ul>
-        <Finding tab="skorden" label="Avsnitt 1" onGo={onGo}>
+        <Finding tab="skorden" label="se kapitel 1" onGo={onGo}>
           En Katniss-lik flicka i D12 löper <span className="num mark">{risk("katniss_lik")}</span> risk att dras minst en
           gång mellan {first} och {last} år. Utan tesserae: <span className="num">{risk("utan_tesserae")}</span>. Gale-lik:{" "}
           <span className="num">{risk("gale_lik")}</span>.
@@ -65,13 +66,13 @@ export function Summary({ results, onGo }: { results: Results; onGo: (id: string
             Talet före parentesen är basfallet. Parentesen visar var 90 % av utfallen hamnar när antagandena varierar.
           </Sidenote>
         </Finding>
-        <Finding tab="skorden" label="Avsnitt 1" onGo={onGo}>
+        <Finding tab="skorden" label="se kapitel 1" onGo={onGo}>
           Tesserae ger mat men kostar lotter: vid {last} år har en Katniss-lik profil{" "}
           <span className="num">{lastRow("katniss_lik") ? int(lastRow("katniss_lik")!.entries) : "–"}</span> lotter i
           skålen, mot <span className="num">{lastRow("utan_tesserae") ? int(lastRow("utan_tesserae")!.entries) : "–"}</span>{" "}
           utan tesserae.
         </Finding>
-        <Finding tab="kanslighet" label="Avsnitt 3" onGo={onGo}>
+        <Finding tab="kanslighet" label="se kapitel 3" onGo={onGo}>
           Det antagande som påverkar risken mest är: {topDesc ? lower(topDesc) : "–"}.{" "}
           {popNoEffect
             ? "Befolkningen i D12 påverkar inte risken."
@@ -83,7 +84,7 @@ export function Summary({ results, onGo }: { results: Results; onGo: (id: string
             rimliga val, men gränserna flyttar sig något.
           </Sidenote>
         </Finding>
-        <Finding tab="floden" label="Avsnitt 2" onGo={onGo}>
+        <Finding tab="floden" label="se kapitel 2" onGo={onGo}>
           Tesserae täcker <span className="num">{fmt(cov)}</span> av D12:s spannmålsbehov. Efter Kapitoliums andel finns{" "}
           <span className="num">{fmt(pc)}</span> spannmål kvar till distrikten.
         </Finding>

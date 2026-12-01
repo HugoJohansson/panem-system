@@ -6,7 +6,6 @@ import { CopyLinkButton, LabelTag } from "../components/parts";
 import { ReactiveNumber } from "../components/ReactiveNumber";
 import { Section } from "../components/Section";
 import { Sidenote } from "../components/Sidenote";
-import { Slip } from "../components/Slip";
 import { findScenario, sliders, type Levels, type Results } from "../data";
 import { int, intervalOnly, pct, pp, profileName, withInterval } from "../format";
 
@@ -82,24 +81,26 @@ export function ReapingView({
         </Sidenote>
       </p>
 
-      <p style={{ marginBottom: 0 }}>
-        <span className="sc">Välj en lottsedel</span>
-      </p>
-      <div className="slips" role="group" aria-label="Profil">
+      <p className="profile-pick" role="group" aria-label="Profil">
+        Profil:{" "}
         {scenario.profiles.map((p, i) => {
           const lr = p.rows[p.rows.length - 1];
           return (
-            <Slip
-              key={p.profile_id}
-              index={i}
-              name={profileName(p.profile_id)}
-              sub={pct(lr.p_cumulative.value)}
-              selected={p.profile_id === profile.profile_id}
-              onClick={() => onChange(levels, p.profile_id)}
-            />
+            <span key={p.profile_id}>
+              {i > 0 && <span className="pp-sep" aria-hidden>·</span>}
+              <button
+                type="button"
+                className="pp-btn"
+                aria-pressed={p.profile_id === profile.profile_id}
+                onClick={() => onChange(levels, p.profile_id)}
+              >
+                {profileName(p.profile_id)}
+                <span className="pp-sub num">{pct(lr.p_cumulative.value)}</span>
+              </button>
+            </span>
           );
         })}
-      </div>
+      </p>
 
       <p className="result" aria-live="polite">
         Då löper en {SEX_WORD[profile.sex] ?? profile.sex} i profilen {profileName(profile.profile_id)}{" "}
@@ -126,7 +127,7 @@ export function ReapingView({
         <CumulativeChart profiles={scenario.profiles} selected={profile.profile_id} onSelect={(id) => onChange(levels, id)} />
       </Figure>
       <p style={{ fontSize: "0.92rem" }}>
-        <LabelTag label="harlett" /> <em>{meta?.description}</em> Räknas i {SEX_BOWL[profile.sex] ?? profile.sex}.
+        {meta?.description} Räknas i {SEX_BOWL[profile.sex] ?? profile.sex}. <span style={{ color: "var(--ink-2)" }}>(<LabelTag label="harlett" />)</span>
       </p>
 
       <Figure
@@ -178,7 +179,7 @@ export function ReapingView({
                 <td className="num r">
                   <i>{pct(r.p_year.value, 3)}</i>
                 </td>
-                <td className="num r" style={r.age === last.age ? { color: "var(--red)" } : undefined}>
+                <td className="num r" style={r.age === last.age ? { fontWeight: 600 } : undefined}>
                   <i>{pct(r.p_cumulative.value)}</i>
                   {r.p_cumulative.interval && (
                     <span className="block text-[0.72rem] sm:hidden" style={{ color: "var(--ink-2)" }}>

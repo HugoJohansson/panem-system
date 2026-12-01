@@ -88,7 +88,7 @@ export function FlowsView({
             {scenario.indicators.map((i) => (
               <tr key={i.id}>
                 <td>{i.description}</td>
-                <td className="num r" style={i.id === "d12.tesserae_exceed_allocation" && i.quantity.value ? { color: "var(--red)" } : undefined}>
+                <td className="num r" style={i.id === "d12.tesserae_exceed_allocation" && i.quantity.value ? { fontWeight: 600 } : undefined}>
                   <i>{i.quantity.interval ? withInterval(i.quantity.value, i.quantity.interval, i.unit) : byUnit(i.quantity.value, i.unit)}</i>
                 </td>
               </tr>

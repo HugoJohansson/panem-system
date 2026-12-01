@@ -101,7 +101,7 @@ export function Sankey({ result }: { result: FlowScenarioResult }) {
                   x={isSource ? (n.x0 ?? 0) - 8 : (n.x1 ?? 0) + 8}
                   y={yMid + 13}
                   textAnchor={isSource ? "end" : "start"}
-                  fontSize={11}
+                  fontSize={12.5}
                   fill="var(--ink-2)"
                   className="num"
                 >

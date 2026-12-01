@@ -1,6 +1,5 @@
 import type { ProfileResult } from "../generated/schema";
 import { intervalOnly, pct, profileName } from "../format";
-import { HandNote } from "../components/Hand";
 import { useWidth } from "../hooks";
 
 const H = 300;
@@ -57,18 +56,18 @@ export function CumulativeChart({
           {yTicks.map((t) => (
             <g key={t}>
               <line x1={M.left} x2={w - right} y1={y(t)} y2={y(t)} stroke={t === 0 ? "var(--ink)" : "var(--rule)"} strokeWidth={t === 0 ? 1 : 0.6} />
-              <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="num" fontSize={11} fill="var(--ink-2)">
+              <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="num" fontSize={12.5} fill="var(--ink-2)">
                 {pct(t, t === 0 ? 0 : 1)}
               </text>
             </g>
           ))}
           {ages.map((a) => (
-            <text key={a} x={x(a)} y={H - M.bottom + 18} textAnchor="middle" className="num" fontSize={11} fill="var(--ink-2)">
+            <text key={a} x={x(a)} y={H - M.bottom + 18} textAnchor="middle" className="num" fontSize={12.5} fill="var(--ink-2)">
               {a}
             </text>
           ))}
-          <text x={w - right} y={H - 4} textAnchor="end" fontSize={13} fill="var(--ink-2)" className="sc">
-            ålder
+          <text x={w - right} y={H - 4} textAnchor="end" fontSize={13} fill="var(--ink-2)">
+            Ålder
           </text>
           {band && (
             <path
@@ -99,25 +98,17 @@ export function CumulativeChart({
                 <text x={x(last.age) + 12} y={end.y - 2} fontSize={14} fontStyle="italic" fill={on ? "var(--ink)" : "var(--ink-2)"}>
                   {profileName(p.profile_id)}
                 </text>
-                <text x={x(last.age) + 12} y={end.y + 12} fontSize={11} className="num" fill={on ? "var(--red)" : "var(--ink-2)"}>
+                <text x={x(last.age) + 12} y={end.y + 12} fontSize={12.5} className="num" fill={on ? "var(--red)" : "var(--ink-2)"}>
                   {pct(end.v)}
                 </text>
                 {on && last.p_cumulative.interval && (
-                  <text x={x(last.age) + 12} y={end.y + 25} fontSize={10.5} className="num" fill="var(--ink-2)">
+                  <text x={x(last.age) + 12} y={end.y + 25} fontSize={12.5} className="num" fill="var(--ink-2)">
                     ({intervalOnly(last.p_cumulative.interval, "sannolikhet")})
                   </text>
                 )}
               </g>
             );
           })}
-          <HandNote
-            x={x(sel.rows[sel.rows.length - 1].age) - 140}
-            y={y(sel.rows[sel.rows.length - 1].p_cumulative.value) + 52}
-            text={`${profileName(sel.profile_id)}, ${sel.rows[sel.rows.length - 1].age} år`}
-            to={[x(sel.rows[sel.rows.length - 1].age) - 7, y(sel.rows[sel.rows.length - 1].p_cumulative.value) + 6]}
-            anchor="start"
-            bend={-0.2}
-          />
         </svg>
       )}
     </div>

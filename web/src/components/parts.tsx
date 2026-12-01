@@ -9,13 +9,10 @@ const LABEL_TEXT: Record<Label, string> = {
   antagande: "antagande",
 };
 
-/** Etiketterna kodas visuellt: kanon heldraget, bimaterial streckat, härlett kursivt, antagande skrafferat. */
+/** Etiketten som kursivt ord i löpande text. */
 export function LabelTag({ label }: { label: Label }) {
   return (
-    <span className={`tag tag-${label}`}>
-      {label === "antagande" && <span className="hatch absolute inset-0 opacity-30" aria-hidden />}
-      <span className="relative">{LABEL_TEXT[label]}</span>
-    </span>
+    <span className={`tag tag-${label}`}>{LABEL_TEXT[label]}</span>
   );
 }
 
@@ -41,11 +38,11 @@ export function CopyLinkButton() {
     );
   };
   return (
-    <p className="!mt-4 text-[0.92rem]">
-      <button type="button" onClick={copy} className="pen-btn">
+    <p className="!mt-4">
+      <button type="button" onClick={copy} className="link-btn">
         Kopiera länk till scenariot
       </button>
-      <span role="status" className="ml-3 italic" style={{ color: state === "fail" ? "var(--red)" : "var(--ink-2)" }}>
+      <span role="status" className="ml-3 italic" style={{ color: "var(--ink-2)" }}>
         {state === "ok" ? "Kopierad" : state === "fail" ? "Kunde inte kopiera" : ""}
       </span>
     </p>
