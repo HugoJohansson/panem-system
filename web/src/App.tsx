@@ -6,6 +6,7 @@ import { loadResults, type Results } from "./data";
 import { FlowsView } from "./views/FlowsView";
 import { ReapingView } from "./views/ReapingView";
 import { SourcesView } from "./views/SourcesView";
+import { Summary } from "./views/Summary";
 import { TornadoView } from "./views/TornadoView";
 
 const TABS = ["skorden", "floden", "kanslighet", "kallor"] as const;
@@ -56,6 +57,8 @@ export function App() {
           </p>
         )}
         {!results && !error && <p className="py-10 text-coal">Läser resultat …</p>}
+
+        {results && <Summary results={results} />}
 
         {results && (
           <Tabs value={tab} onValueChange={(v) => go(v as Tab)}>

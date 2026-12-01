@@ -81,7 +81,7 @@ export function Tornado({ output, assumptions }: { output: TornadoOutput; assump
             <text x={x(output.interval_all.p95) + 6} y={brY} dy="0.32em" fontSize={10.5} className="num" fill="var(--coal)">
               {byUnit(output.interval_all.p95, output.unit)}
             </text>
-            <text x={(x(output.interval_all.p05) + x(output.interval_all.p95)) / 2} y={brY + 20} textAnchor="middle" fontSize={11} fontStyle="italic" fill="var(--ink)">
+            <text x={(x(output.interval_all.p05) + x(output.interval_all.p95)) / 2} y={brY + 20} textAnchor="middle" fontSize={11} fontStyle="italic" fill="var(--ink)" stroke="var(--paper)" strokeWidth={4} strokeLinejoin="round" paintOrder="stroke">
               90 % när allt varierar
             </text>
           </g>

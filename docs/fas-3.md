@@ -41,6 +41,22 @@ Byggd 2026-12-01 på användarens önskan: "10 % men inom parentes (5–15 %)".
 lägre risk. Även tesseraeantagandena är sneda. Basfallet är alltså ett av de farligare hörnen.
 Om bok 3 inte bekräftar 10 000 försvinner den skevheten (se `docs/lasguide.md`).
 
+## Robusthet: hur mycket beror intervallen på fördelningsvalet?
+
+`scripts/distribution_robustness.py` (20 000 dragningar, allt slumpat, 2026-12-01):
+
+| utfall | bas | triangel (vald) | likformig | PERT |
+|---|---|---|---|---|
+| Katniss-lik, P(dras 12–18 år) | 2,80 % | 1,70–3,34 % | 1,39–3,60 % | 1,91–3,52 % |
+| Tesserae täcker av D12:s behov | 7,4 % | 4,4–15,9 % | 3,5–21,5 % | 4,2–13,9 % |
+| Spannmål till Kapitolium | 60 800 t/år | 33 600–132 800 | 27 000–206 000 | 34 700–127 500 |
+
+Slutsats: basvärdet ligger inom intervallet med alla tre fördelningarna, och storleksordningen
+står sig. Gränserna flyttar sig däremot märkbart, mest den övre gränsen för de flödesutfall som
+har sneda intervall. Den likformiga fördelningen är det mest försiktiga valet (bredast). Triangeln
+behålls, eftersom base är tänkt som det mest troliga värdet. Sidan ska säga att gränserna beror på
+det valet.
+
 ## Konsekvens för läsningen
 
 När ett intervall i `data/assumptions.yaml` snävas in efter läsningen krymper parenteserna

@@ -50,7 +50,7 @@ export function SourcesView({ results }: { results: Results }) {
     { name: "Flöden", u: results.flows.uncertainty },
     { name: "Känslighet", u: results.tornado.uncertainty },
   ];
-  const names = (ids: string[]) => ids.map((id) => byId.get(id)?.description ?? id);
+  const names = (ids: string[]) => ids.map((id) => (byId.get(id)?.description ?? id).replace(/\.$/, ""));
 
   return (
     <>
@@ -210,11 +210,11 @@ export function SourcesView({ results }: { results: Results }) {
               </div>
               <div className="mt-1 text-sm">
                 <span className="eyebrow mr-1">Slumpas</span>
-                {u.sampled.length ? names(u.sampled).join("; ") : "inga"}
+                {u.sampled.length ? names(u.sampled).join("; ") + "." : "inga"}
               </div>
               <div className="mt-1 text-sm">
                 <span className="eyebrow mr-1">Hålls på reglagets läge</span>
-                {u.held_at_slider_level.length ? names(u.held_at_slider_level).join("; ") : "inga, allt slumpas"}
+                {u.held_at_slider_level.length ? names(u.held_at_slider_level).join("; ") + "." : "inga, allt slumpas"}
               </div>
             </li>
           ))}

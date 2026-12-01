@@ -155,7 +155,7 @@ export function ReapingView({ results }: { results: Results }) {
             <thead>
               <tr className="border-b border-ink text-left">
                 {["Ålder", "Egna lotter nₜ", "Lotter i skålen Nₜ", "Detta år pₜ", "Hittills P", "90 %-intervall"].map((h, i) => (
-                  <th key={h} className={`py-1.5 pr-4 font-narrow font-bold uppercase tracking-wide text-coal text-[0.72rem] ${i ? "text-right" : ""}`}>
+                  <th key={h} className={`py-1.5 pr-4 font-narrow font-bold uppercase tracking-wide text-coal text-[0.72rem] ${i ? "text-right" : ""} ${i === 5 ? "hidden sm:table-cell" : ""}`}>
                     {h}
                   </th>
                 ))}
@@ -170,8 +170,13 @@ export function ReapingView({ results }: { results: Results }) {
                   <td className="num py-1.5 pr-4 text-right italic">{pct(r.p_year.value, 3)}</td>
                   <td className={`num py-1.5 pr-4 text-right italic ${r.age === last.age ? "text-ember" : ""}`}>
                     {pct(r.p_cumulative.value)}
+                    {r.p_cumulative.interval && (
+                      <span className="block whitespace-nowrap text-[0.72rem] font-normal text-coal sm:hidden">
+                        ({intervalOnly(r.p_cumulative.interval, "sannolikhet")})
+                      </span>
+                    )}
                   </td>
-                  <td className="num py-1.5 pr-4 text-right italic text-coal whitespace-nowrap">
+                  <td className="num hidden py-1.5 pr-4 text-right italic text-coal whitespace-nowrap sm:table-cell">
                     {r.p_cumulative.interval ? `(${intervalOnly(r.p_cumulative.interval, "sannolikhet")})` : "–"}
                   </td>
                 </tr>
