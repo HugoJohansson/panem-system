@@ -39,5 +39,6 @@ under cirka 1–2 månader, och sidan publiceras under tiden med en banderoll (B
 - Mobil (390 px), surfplatta (768 px) och ljust läge granskades 2026-12-01 med skärmbilder från
   headless Chrome. Tornadons smala läge rättades. Riktig pekskärm och andra webbläsare är inte testade.
 - Breda tabeller under Källor kan scrollas i sidled på mobil, men det syns inte tydligt.
-- reaping.json är cirka 1 MB (gzip cirka 60 kB), eftersom källistan upprepas för varje värde. Den
-  kan bantas om det behövs.
+- Resultatfilerna skrivs som kompakt JSON sedan 2026-12-01 (reaping.json cirka 570 kB, gzip 34 kB).
+- Flöden och Känslighet granskades i ljust läge 2026-12-01. En riktig telefon återstår och görs av
+  användaren vid tillfälle.

@@ -26,11 +26,6 @@ def test_scenario_budget():
     assert max(a.scenario_count("reaping"), a.scenario_count("flows")) <= MAX_SCENARIOS_PER_MODULE
 
 
-def test_current_data_is_not_releasable():
-    """Påminner om att kanon ännu inte är verifierad. Ändra testet när verifieringen är klar."""
-    assert load_canon().release_blockers(), "alla kanonvärden verifierade: uppdatera detta test"
-
-
 def test_schema_json_up_to_date():
     assert SCHEMA_PATH.exists(), "kör: python -m engine.export_schema"
     assert SCHEMA_PATH.read_text(encoding="utf-8") == render(), "kör: python -m engine.export_schema"

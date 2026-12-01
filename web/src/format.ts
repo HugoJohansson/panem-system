@@ -66,8 +66,18 @@ export const NODE_KIND_SV: Record<string, string> = {
 const PCT_UNITS = new Set(["andel", "sannolikhet"]);
 const stripPct = (s: string) => s.replace(/\s?%$/, "");
 
-/** Värde med osäkerhetsintervall: "2,80 % (2,21–3,35 %)". Intervallet är förberäknat i Python. */
+/** Värde med osäkerhetsintervall: "2,80 % (2,21–3,35 %)". Intervallet är förberäknat i Python.
+ *  Ett osynligt ordfogningstecken efter tankstrecket hindrar radbrytning mitt i intervallet. */
 export function withInterval(
+  value: number,
+  interval: { p05: number; p95: number } | null | undefined,
+  unit: string,
+  digits?: number,
+): string {
+  return withIntervalRaw(value, interval, unit, digits).replace(/–/g, "–\u2060");
+}
+
+function withIntervalRaw(
   value: number,
   interval: { p05: number; p95: number } | null | undefined,
   unit: string,

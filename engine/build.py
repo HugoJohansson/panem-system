@@ -40,7 +40,7 @@ RESULTS_DIR = ROOT / "results"
 
 
 def _write(path: Path, model: BaseModel) -> None:
-    path.write_text(model.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    path.write_text(model.model_dump_json() + "\n", encoding="utf-8")
 
 
 def build(

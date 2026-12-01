@@ -40,6 +40,20 @@ jobs:
       - name: Bygg resultat
         run: python build.py
 
+      # Blockerar inte publiceringen. Visar i körningens sammanfattning hur nära en verifierad
+      # release projektet är (preliminär kanon, dirty git, inaktuellt schema).
+      - name: Releasestatus
+        run: |
+          if python build.py --release --draws 1000 --samples 200 --out /tmp/release-check > /tmp/release.log 2>&1; then
+            echo "### Release: klar. Alla kanonvärden är verifierade." >> "$GITHUB_STEP_SUMMARY"
+            echo "Märk versionen: git tag -a v1.0 -m 'Första verifierade versionen' && git push --tags" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Release: inte klar än" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            cat /tmp/release.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: actions/setup-node@v4
         with:
           node-version: "24"

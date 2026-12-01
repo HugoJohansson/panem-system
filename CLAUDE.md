@@ -13,7 +13,9 @@ Projektet arbetar i faser. Varje fas avslutas med granskning, och nästa fas bö
 - **Fas 1 klar** (2026-12-01), väntar på granskning: motorn (skörd, Monte Carlo, spannmålsflöden, tornado) och `build.py`. Beslut B1–B10 finns i [docs/fas-1.md](docs/fas-1.md).
 - **Fas 2 klar** (2026-12-01): webben, CI och publicering på GitHub Pages. Beslut B12–B18 och kända brister finns i [docs/fas-2.md](docs/fas-2.md).
 - **Fas 3 klar** (2026-12-01): osäkerhetsintervall, "tal (p05–p95)". Beslut B20–B25 finns i [docs/fas-3.md](docs/fas-3.md).
-- **Pågår (dec 2026 – jan/feb 2027):** användaren läser böckerna och verifierar kanon enligt [docs/lasguide.md](docs/lasguide.md). Därefter revideras modellen och sidan.
+- **Allt utom läsningen är klart** (2026-12-01).
+- **Pågår (dec 2026 – jan/feb 2027):** användaren läser böckerna, verifierar kanon i `data/canon.yaml` enligt [docs/lasguide.md](docs/lasguide.md) och för fyndlogg i [docs/fynd.md](docs/fynd.md).
+- **Nästa: revision.** När användaren säger att läsningen är klar: läs `docs/fynd.md`, snäva in `low/base/high` i `data/assumptions.yaml` (med motivering och sidhänvisning), ändra modellen om kanon säger emot den, uppdatera `docs/fas-3.md` med nya intervall, och föreslå en release-tagg när CI:s "Releasestatus" säger klar. Mekaniska delar (att föra in många värden, visuell QA) kan Sonnet göra.
 - Sidan: https://hugojohansson.github.io/panem-system/ (uppdateras vid varje push till main).
 - Designriktningen för fas 2 finns i [docs/design.md](docs/design.md).
 
@@ -73,12 +75,14 @@ cd web && npm run build                           # samma sak plus typkontroll o
 ## Mappar
 
 ```
-docs/       fas-1.md, fas-2.md, fas-3.md (beslut), design.md (webbdesign), lasguide.md (verifiering av kanon)
+docs/       fas-1.md, fas-2.md, fas-3.md (beslut), design.md (webbdesign), lasguide.md (verifiering av kanon),
+            fynd.md (användarens fyndlogg från läsningen)
 data/       canon.yaml, assumptions.yaml, profiles.yaml (indata, versionerade)
 engine/     models.py (kontrakt), rules.py (regler ur kanon), reaping.py, montecarlo.py,
             flows.py, tornado.py, uncertainty.py (intervall), params.py (scenarier), hashing.py,
             build.py, export_schema.py
 build.py    tunt skal runt engine/build.py
+scripts/    distribution_robustness.py (robusthetstest av fördelningsvalet, körs för hand)
 schema/     schema.json (genererad)
 tests/      pytest
 results/    sources/reaping/flows/tornado.json (genererade, gitignorerade, läses av webben)

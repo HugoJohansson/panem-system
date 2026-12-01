@@ -27,8 +27,21 @@ Du läser böckerna och fyller i källorna. Resten sköter motorn. Varje gång d
   eller ta bort posten.
 - Kör `.venv/bin/pytest` innan du pushar. Testerna fångar en ofullständig `book_ref` och liknande.
 
-När alla kanonvärden är verifierade försvinner banderollen på sidan av sig själv, och
-`python build.py --release` går igenom. Uppdatera då testet `test_current_data_is_not_releasable`.
+När alla kanonvärden är verifierade försvinner banderollen på sidan av sig själv. Sammanfattningen
+av varje CI-körning på GitHub (fliken Actions, steget "Releasestatus") visar hela tiden hur många
+som återstår. När det står "Release: klar" märker du versionen med kommandot som står där.
+
+## Allt annat du hittar: fyndloggen
+
+Allt som inte är ett kanonvärde men som säger något om modellen, till exempel årskullarnas storlek,
+familjestorlekar eller regler som fungerar annorlunda, skriver du i **`docs/fynd.md`**. Där finns en
+rubrik per antagande. Bara egna ord och sidhänvisningar.
+
+## Efter läsningen
+
+Säg till Claude: *"jag har läst klart, revidera utifrån docs/fynd.md"*. Då snävas intervallen in i
+`data/assumptions.yaml`, och modellen ändras om något i böckerna säger emot den. Allt annat sker
+automatiskt vid push: omräkning, tester, sidan och intervallen.
 
 ## Vad du ska leta efter
 
