@@ -109,25 +109,12 @@ a:hover {
 
 /* ---------- Sidlayout ---------- */
 .page {
-  max-width: 1240px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 0 20px 4rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "title" "toc" "body";
+  padding: 0 20px calc(7.5rem + env(safe-area-inset-bottom));
 }
-.page-title { grid-area: title; }
-.page-toc { grid-area: toc; }
-.page-body { grid-area: body; }
-
 @media (min-width: 1100px) {
-  .page {
-    padding: 0 24px 6rem;
-    grid-template-columns: 170px minmax(0, 1fr);
-    column-gap: 36px;
-    grid-template-areas: "toc title" "toc body";
-    grid-template-rows: auto 1fr;
-  }
+  .page { padding-left: 24px; padding-right: 24px; }
 }
 
 .article { counter-reset: sn; }
@@ -136,6 +123,7 @@ a:hover {
 
 /* ---------- Titelblock ---------- */
 .title-block { max-width: 680px; padding-top: 3.5rem; }
+@media (max-width: 600px) { .title-block { padding-top: 2rem; } }
 .title-block h1 {
   margin: 0;
   font-size: clamp(2.5rem, 8vw, 3.8rem);
@@ -163,30 +151,90 @@ a:hover {
 .abstract li:last-child { margin-bottom: 0; }
 .abstract .more { white-space: nowrap; font-size: 0.9rem; font-style: italic; }
 
-/* ---------- Innehållsförteckning ---------- */
-.toc { font-size: 0.95rem; }
-.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; }
-.toc a { color: var(--ink-2); text-decoration: none; display: inline-flex; gap: 0.45em; padding: 0.15rem 0; }
-.toc a:hover { color: var(--ink); }
-.toc a[aria-current="true"] { color: var(--ink); font-weight: 600; }
-.toc .toc-n { font-variant-numeric: lining-nums; color: var(--red); }
-.toc .toc-head { display: none; }
-.toc-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--red); transform-origin: left; transform: scaleX(var(--p, 0)); z-index: 20; }
-.toc { margin: 1rem 0 0.5rem; padding: 0.6rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); max-width: 680px; }
+/* ---------- Kapitel, övergång och dockan ---------- */
+.chapter { outline: none; view-transition-name: chapter; }
+.page-foot { max-width: 680px; margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-size: 0.92rem; color: var(--ink-2); }
 
-@media (min-width: 1100px) {
-  .toc {
-    position: sticky; top: 3rem; margin: 3.5rem 0 0; padding: 0 0 0 1rem;
-    border: 0; border-left: 1px solid var(--rule); max-width: none;
-  }
-  .toc ol { display: block; }
-  .toc li { margin-bottom: 0.7rem; }
-  .toc a { display: flex; line-height: 1.25; }
-  .toc .toc-head { display: block; margin: 0 0 0.8rem; color: var(--ink-2); font-size: 0.9rem; }
-  .toc-bar {
-    position: absolute; left: -1px; top: 0; bottom: 0; right: auto; width: 2px; height: auto;
-    transform-origin: top; transform: scaleY(var(--p, 0));
-  }
+.refs li.hit { background: var(--hl); }
+
+.chapter-next { max-width: 680px; margin: 3.2rem 0 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
+.next-slip {
+  position: relative; display: flex; align-items: center; gap: 0.9rem; min-width: min(100%, 22rem);
+  padding: 0.8rem 1.3rem 0.8rem 1.9rem; color: var(--ink); text-decoration: none;
+  background: var(--slip); border: 1px solid var(--rule); border-left: 0; box-shadow: 1px 2px 3px var(--shadow);
+  transform: rotate(var(--rot, -1.2deg)); transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.next-slip::before { content: ""; position: absolute; left: 0.8rem; top: 0; bottom: 0; border-left: 2px dashed var(--ink-2); opacity: 0.6; }
+.next-slip:hover, .next-slip:focus-visible { transform: rotate(var(--rot, -1.2deg)) translateY(-4px); box-shadow: 2px 8px 10px var(--shadow); }
+.next-slip:active { transform: rotate(0deg) translateY(0); }
+.next-sym { color: var(--red); display: inline-flex; }
+.next-text { display: flex; flex-direction: column; line-height: 1.2; }
+.next-kicker { color: var(--ink-2); font-size: 0.95rem; }
+.next-title { font-size: 1.3rem; font-weight: 600; }
+.next-prev { font-size: 0.95rem; color: var(--ink-2); padding: 0.55rem 0.2rem; text-decoration-color: color-mix(in srgb, var(--ink-2) 40%, transparent); }
+.next-prev:hover { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .next-slip, .next-slip:hover, .next-slip:focus-visible, .next-slip:active { transition: none; } }
+
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; view-transition-name: dock;
+  padding: 0.35rem 8px calc(0.3rem + env(safe-area-inset-bottom));
+  background: var(--paper); border-top: 1px solid var(--rule); box-shadow: 0 -6px 16px -8px var(--shadow);
+}
+.dock ul { list-style: none; margin: 0 auto; padding: 0; display: flex; justify-content: center; gap: clamp(0px, 2.5vw, 1.4rem); }
+.dock li { display: block; }
+.dock-btn {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  min-width: 58px; min-height: 44px; padding: 0.15rem 0.15rem 0; color: var(--ink-2); text-decoration: none; border-radius: 6px;
+}
+.dock-sym { position: relative; width: 44px; height: 44px; display: grid; place-items: center; transition: transform 140ms ease; }
+.dock-btn:hover .dock-sym, .dock-btn:focus-visible .dock-sym { transform: translateY(-2px); }
+.dock-btn:hover { color: var(--ink); }
+.dock-btn[aria-current="page"] { color: var(--red); }
+.dock-n { position: absolute; top: 5px; left: 0; font-size: 0.62rem; line-height: 1; color: var(--ink-2); opacity: 0.8; }
+.dock-label { font-size: 0.8rem; line-height: 1; height: 0.9rem; margin-top: -2px; visibility: hidden; white-space: nowrap; }
+.dock-btn[aria-current="page"] .dock-label { visibility: visible; }
+.dock-circle { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dock-circle path { fill: none; stroke: var(--red); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.dock-tip {
+  position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translate(-50%, 4px); z-index: 2; white-space: nowrap; pointer-events: none;
+  font-family: var(--font-hand); font-weight: 500; font-size: 1.15rem; line-height: 1; color: var(--paper);
+  background: var(--ink); padding: 0.18rem 0.6rem 0.28rem; border-radius: 3px; opacity: 0; visibility: hidden;
+}
+.dock-btn:hover .dock-tip, .dock-btn:focus-visible .dock-tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.dock li:first-child .dock-tip { left: 0; transform: translate(0, 4px); }
+.dock li:first-child .dock-btn:hover .dock-tip, .dock li:first-child .dock-btn:focus-visible .dock-tip { transform: translate(0, 0); }
+.dock li:last-child .dock-tip { left: auto; right: 0; transform: translate(0, 4px); }
+.dock li:last-child .dock-btn:hover .dock-tip, .dock li:last-child .dock-btn:focus-visible .dock-tip { transform: translate(0, 0); }
+@media (hover: none) { .dock-tip { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .dock-circle path { animation: draw 600ms ease-out both; }
+  .dock-tip { transition: opacity 120ms, transform 120ms; }
+  .chapter.enter-fwd { animation: chapter-in-fwd 400ms ease-out both; }
+  .chapter.enter-back { animation: chapter-in-back 400ms ease-out both; }
+
+  /* View Transitions: bara kapitlet glider, rot och docka står still. */
+  :root[data-dir]::view-transition-old(root),
+  :root[data-dir]::view-transition-new(root),
+  :root[data-dir]::view-transition-old(dock),
+  :root[data-dir]::view-transition-new(dock) { animation: none; mix-blend-mode: normal; }
+  :root[data-dir]::view-transition-group(chapter) { animation: none; }
+  :root[data-dir]::view-transition-old(chapter),
+  :root[data-dir]::view-transition-new(chapter) { mix-blend-mode: normal; animation-duration: 400ms; animation-timing-function: ease-out; animation-fill-mode: both; }
+  :root[data-dir="fwd"]::view-transition-old(chapter) { animation-name: chapter-out-left; }
+  :root[data-dir="fwd"]::view-transition-new(chapter) { animation-name: chapter-in-fwd; }
+  :root[data-dir="back"]::view-transition-old(chapter) { animation-name: chapter-out-right; }
+  :root[data-dir="back"]::view-transition-new(chapter) { animation-name: chapter-in-back; }
+}
+@keyframes chapter-in-fwd { from { opacity: 0; transform: translateX(64px); } to { opacity: 1; transform: none; } }
+@keyframes chapter-in-back { from { opacity: 0; transform: translateX(-64px); } to { opacity: 1; transform: none; } }
+@keyframes chapter-out-left { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-64px); } }
+@keyframes chapter-out-right { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(64px); } }
+
+@media (max-width: 420px) {
+  .dock ul { gap: 0; }
+  .dock-btn { min-width: 0; width: 100%; }
+  .dock li { flex: 1 1 0; max-width: 72px; }
+  .dock-label { font-size: 0.74rem; }
 }
 
 /* ---------- Avsnitt ---------- */
