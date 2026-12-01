@@ -1,13 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sankey } from "../charts/Sankey";
-import { LabelTag, LevelSlider, MarginNote, Section } from "../components/parts";
-import { defaultLevels, findScenario, sliders, type Levels, type Results } from "../data";
+import { CopyLinkButton, LabelTag, LevelSlider, MarginNote, Section } from "../components/parts";
+import { findScenario, sliders, type Levels, type Results } from "../data";
+import { buildHash, levelsFromParams, parseHash, writeHash } from "../url";
 import { byUnit, mass, NODE_KIND_SV, num } from "../format";
 
 export function FlowsView({ results }: { results: Results }) {
   const { sources, flows } = results;
   const controls = sliders(sources, "flows");
-  const [levels, setLevels] = useState<Levels>(() => defaultLevels(controls));
+  const fromHash = () => levelsFromParams(controls, parseHash(window.location.hash).params);
+  const [levels, setLevels] = useState<Levels>(fromHash);
+  useEffect(() => {
+    const onHash = () => setLevels(fromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const update = (next: Levels) => {
+    setLevels(next);
+    writeHash(buildHash("floden", controls, next));
+  };
   const scenario = findScenario(flows.scenarios, levels);
   if (!scenario) return <p className="py-8 text-ember">Scenariot saknas i flows.json.</p>;
 
@@ -36,9 +48,10 @@ export function FlowsView({ results }: { results: Results }) {
         </p>
         <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {controls.map((a) => (
-            <LevelSlider key={a.id} assumption={a} level={levels[a.id]} onChange={(l) => setLevels((s) => ({ ...s, [a.id]: l }))} />
+            <LevelSlider key={a.id} assumption={a} level={levels[a.id]} onChange={(l) => update({ ...levels, [a.id]: l })} />
           ))}
         </div>
+        <CopyLinkButton />
       </Section>
 
       <Section

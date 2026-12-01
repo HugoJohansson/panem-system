@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Assumption } from "../generated/schema";
 import type { Level } from "../data";
 import { LEVEL_SV, num } from "../format";
@@ -133,6 +133,39 @@ export function Banner({ count, onShowSources }: { count: number; onShowSources:
           Se källorna
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Kopierar den aktuella adressen, som innehåller reglagelägena. Ingen dialogruta, bara text bredvid knappen. */
+export function CopyLinkButton() {
+  const [state, setState] = useState<"idle" | "ok" | "fail">("idle");
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const flash = (s: "ok" | "fail") => {
+    setState(s);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setState("idle"), 2000);
+  };
+  const copy = () => {
+    if (!navigator.clipboard) return flash("fail");
+    navigator.clipboard.writeText(window.location.href).then(
+      () => flash("ok"),
+      () => flash("fail"),
+    );
+  };
+  return (
+    <div className="mt-5 text-sm">
+      <button
+        type="button"
+        onClick={copy}
+        className="cursor-pointer underline decoration-rule underline-offset-2 hover:decoration-ember"
+      >
+        Kopiera länk till scenariot
+      </button>
+      <span role="status" className={`ml-3 ${state === "fail" ? "text-ember" : "text-coal"}`}>
+        {state === "ok" ? "Kopierad" : state === "fail" ? "Kunde inte kopiera" : ""}
+      </span>
     </div>
   );
 }

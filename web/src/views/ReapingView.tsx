@@ -1,14 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CumulativeChart } from "../charts/CumulativeChart";
-import { LabelTag, LevelSlider, MarginNote, Section } from "../components/parts";
-import { defaultLevels, findScenario, sliders, type Levels, type Results } from "../data";
+import { CopyLinkButton, LabelTag, LevelSlider, MarginNote, Section } from "../components/parts";
+import { findScenario, sliders, type Levels, type Results } from "../data";
+import { buildHash, levelsFromParams, parseHash, profileFromParams, writeHash } from "../url";
 import { int, pct, pp, profileName, SEX_SV } from "../format";
 
 export function ReapingView({ results }: { results: Results }) {
   const { sources, reaping } = results;
   const controls = sliders(sources, "reaping");
-  const [levels, setLevels] = useState<Levels>(() => defaultLevels(controls));
-  const [selected, setSelected] = useState("katniss_lik");
+  const profileIds = reaping.scenarios[0]?.profiles.map((p) => p.profile_id) ?? [];
+  const fromHash = () => {
+    const { params } = parseHash(window.location.hash);
+    return { levels: levelsFromParams(controls, params), profile: profileFromParams(profileIds, params) };
+  };
+  const [levels, setLevels] = useState<Levels>(() => fromHash().levels);
+  const [selected, setSelected] = useState(() => fromHash().profile);
+  useEffect(() => {
+    const onHash = () => {
+      const s = fromHash();
+      setLevels(s.levels);
+      setSelected(s.profile);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const update = (nextLevels: Levels, nextProfile: string) => {
+    setLevels(nextLevels);
+    setSelected(nextProfile);
+    writeHash(buildHash("skorden", controls, nextLevels, nextProfile));
+  };
   const scenario = findScenario(reaping.scenarios, levels);
   if (!scenario) return <p className="py-8 text-ember">Scenariot saknas i reaping.json.</p>;
   const profile = scenario.profiles.find((p) => p.profile_id === selected) ?? scenario.profiles[0];
@@ -48,10 +69,11 @@ export function ReapingView({ results }: { results: Results }) {
               key={a.id}
               assumption={a}
               level={levels[a.id]}
-              onChange={(l) => setLevels((s) => ({ ...s, [a.id]: l }))}
+              onChange={(l) => update({ ...levels, [a.id]: l }, selected)}
             />
           ))}
         </div>
+        <CopyLinkButton />
       </Section>
 
       <Section
@@ -81,7 +103,7 @@ export function ReapingView({ results }: { results: Results }) {
             <button
               key={p.profile_id}
               type="button"
-              onClick={() => setSelected(p.profile_id)}
+              onClick={() => update(levels, p.profile_id)}
               className={`cursor-pointer border px-2.5 py-1 font-sans text-sm ${
                 p.profile_id === profile.profile_id ? "border-ember text-ink" : "border-rule text-coal hover:border-ink"
               }`}
@@ -90,7 +112,7 @@ export function ReapingView({ results }: { results: Results }) {
             </button>
           ))}
         </div>
-        <CumulativeChart profiles={scenario.profiles} selected={profile.profile_id} onSelect={setSelected} />
+        <CumulativeChart profiles={scenario.profiles} selected={profile.profile_id} onSelect={(id) => update(levels, id)} />
         <p className="mt-2 text-sm text-coal">
           <LabelTag label="harlett" /> <span className="italic">{meta?.description}</span> Räknas i {SEX_SV[profile.sex]}.
         </p>

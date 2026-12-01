@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Banner } from "./components/parts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/ui";
+import { parseHash } from "./url";
 import { loadResults, type Results } from "./data";
 import { FlowsView } from "./views/FlowsView";
 import { ReapingView } from "./views/ReapingView";
@@ -11,7 +12,7 @@ const TABS = ["skorden", "floden", "kanslighet", "kallor"] as const;
 type Tab = (typeof TABS)[number];
 
 function initialTab(): Tab {
-  const h = window.location.hash.slice(1);
+  const h = parseHash(window.location.hash).tab;
   return (TABS as readonly string[]).includes(h) ? (h as Tab) : "skorden";
 }
 

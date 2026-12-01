@@ -49,7 +49,7 @@ export function Tornado({ output, assumptions }: { output: TornadoOutput; assump
               <g key={b.assumption_id}>
                 <title>{`${a?.description ?? b.assumption_id}\nlåg (${a?.low}): ${byUnit(b.output_at_low, output.unit)}\nhög (${a?.high}): ${byUnit(b.output_at_high, output.unit)}`}</title>
                 {narrow ? (
-                  <text x={0} y={top - 4} fontSize={12} fill="var(--ink)" className="font-sans">
+                  <text x={0} y={top - 4} fontSize={11} fill="var(--ink)" stroke="var(--paper)" strokeWidth={4} paintOrder="stroke" className="font-sans">
                     {label}
                   </text>
                 ) : (

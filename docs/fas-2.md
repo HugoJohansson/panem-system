@@ -21,6 +21,10 @@ under cirka 1–2 månader, och sidan publiceras under tiden med en banderoll (B
 - **B18. Ett register, inte en dashboard.** Designen följer `docs/design.md`. Mörkt läge följer
   systemets inställning.
 
+- **B19. Delbara länkar:** `#<flik>?<antagande-id>=<low|base|high>&profil=<id>` (`web/src/url.ts`).
+  Värden som är standard utelämnas. Ogiltiga parametrar faller tillbaka på standard. `replaceState`
+  används, så att webbläsarhistoriken inte fylls. Byte av flik nollställer den andra flikens parametrar.
+
 ## Vyer
 
 | flik | innehåll |
@@ -32,8 +36,8 @@ under cirka 1–2 månader, och sidan publiceras under tiden med en banderoll (B
 
 ## Kvar / kända brister
 
-- Mobillayouten är byggd responsivt men har inte granskats visuellt (det gick inte att ändra
-  fönsterstorleken i webbläsarverktyget).
+- Mobil (390 px), surfplatta (768 px) och ljust läge granskades 2026-12-01 med skärmbilder från
+  headless Chrome. Tornadons smala läge rättades. Riktig pekskärm och andra webbläsare är inte testade.
+- Breda tabeller under Källor kan scrollas i sidled på mobil, men det syns inte tydligt.
 - reaping.json är cirka 1 MB (gzip cirka 60 kB), eftersom källistan upprepas för varje värde. Den
   kan bantas om det behövs.
-- Ljust läge är inte granskat visuellt (webbläsaren stod i mörkt läge).
