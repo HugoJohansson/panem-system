@@ -60,7 +60,7 @@ function Table({ children }: { children: ReactNode }) {
 
 export function SourcesView({ results }: { results: Results }) {
   const { sources } = results;
-  const { canon, assumptions, profiles, meta, release_blockers } = sources;
+  const { canon, assumptions, profiles, meta } = sources;
   const byId = assumptionById(sources);
   const list = buildSourceList(sources);
   const methods = [
@@ -73,12 +73,11 @@ export function SourcesView({ results }: { results: Results }) {
   return (
     <Section id="kallor" num={4} title="Metod och källor">
       <p className="lead">
-        Varje värde har en etikett. <LabelTag label="kanon" /> står i romanerna, <LabelTag label="bimaterial" /> kommer från
+        Varje värde har en etikett: <LabelTag label="kanon" /> står i romanerna, <LabelTag label="bimaterial" /> kommer från
         filmer, Capitol.PN eller wiki utan bokstöd, <LabelTag label="antagande" /> är vårt val med ett lågt, ett bas- och ett
         högt värde, och <LabelTag label="harlett" /> är uträknat ur de andra.
         <Sidenote>
-          <span className="num">{release_blockers.length}</span> kanonvärden är preliminära. Ett värde blir verifierat först
-          när bok, kapitel, sida och utgåva har angetts.
+          Kanonvärdena stäms av mot böckerna. Ett kontrollerat värde visas med bok, kapitel, sida och utgåva.
         </Sidenote>
       </p>
       <p>Inga citat ur böckerna ingår. Reglerna är skrivna med egna ord.</p>
@@ -95,21 +94,21 @@ export function SourcesView({ results }: { results: Results }) {
                 {e.value && <span className="num"> ({e.value})</span>}{" "}
                 <LabelTag label={e.label} /> <StatusTag status={e.status} />
                 {book ? <span style={{ color: "var(--ink-2)" }}> · {book}</span> : null}
-                {" · "}
-                <a href={e.web_source.url} target="_blank" rel="noreferrer" title={e.web_source.accessed ? `kontrollerad ${e.web_source.accessed}` : "länken är inte kontrollerad"}>
-                  {e.web_source.title}
-                </a>
-                {!e.web_source.accessed && <span> *</span>}
-                {e.note && <span style={{ display: "block", color: "var(--ink-2)", fontSize: "0.86rem" }}>{e.note}</span>}
+                {e.web_source.accessed && (
+                  <>
+                    {" · "}
+                    <a href={e.web_source.url} target="_blank" rel="noreferrer" title={`kontrollerad ${e.web_source.accessed}`}>
+                      {e.web_source.title}
+                    </a>
+                  </>
+                )}
+                {e.note && e.status === "verifierad" && <span style={{ display: "block", color: "var(--ink-2)", fontSize: "0.86rem" }}>{e.note}</span>}
                 <span className="num" style={{ display: "block", color: "var(--ink-2)", fontSize: "0.72rem" }}>{e.id}</span>
               </span>
             </li>
           );
         })}
       </ol>
-      <p style={{ fontSize: "0.88rem", color: "var(--ink-2)" }}>
-        <span>*</span> Webblänken är inte kontrollerad.
-      </p>
 
       <Figure
         kind="tabell"
@@ -129,7 +128,6 @@ export function SourcesView({ results }: { results: Results }) {
               <th className="r">Nr</th>
               <th>Industri</th>
               <th>Etikett</th>
-              <th>Not</th>
             </tr>
           </thead>
           <tbody>
@@ -140,7 +138,6 @@ export function SourcesView({ results }: { results: Results }) {
                 <td style={{ whiteSpace: "nowrap" }}>
                   <LabelTag label={d.label} /> <StatusTag status={d.status} />
                 </td>
-                <td style={{ color: "var(--ink-2)", fontSize: "0.85rem" }}>{d.note}</td>
               </tr>
             ))}
           </tbody>

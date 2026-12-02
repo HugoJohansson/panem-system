@@ -99,7 +99,6 @@ a:hover {
 }
 .title-block .subtitle { margin: 0.6rem 0 1.1rem; font-size: 1.35rem; line-height: 1.3; font-style: italic; color: var(--ink-2); }
 .title-block .byline { margin: 0; font-size: 0.95rem; color: var(--ink-2); }
-.title-block .draft-note { margin: 0.35rem 0 0; font-size: 0.95rem; }
 
 /* ---------- Sammanfattning ---------- */
 .abstract {
@@ -274,7 +273,7 @@ table.tbl { border-collapse: collapse; width: 100%; border-top: 1.5px solid var(
 
 /* ---------- Etiketter ---------- */
 .tag { font-style: italic; }
-.status-pre, .status-ver { color: var(--ink-2); font-style: italic; font-size: 0.9rem; }
+.status-ver { color: var(--ink-2); font-style: italic; font-size: 0.9rem; }
 
 .refs { list-style: none; margin: 0; padding: 0; max-width: 680px; }
 .refs li { display: grid; grid-template-columns: 2.6rem 1fr; margin-bottom: 0.8rem; font-size: 0.92rem; line-height: 1.4; scroll-margin-top: 1.5rem; }

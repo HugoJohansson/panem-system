@@ -164,7 +164,6 @@ export function Article({ results }: { results: Results }) {
   }, [goTo]);
 
   const cites = useMemo(() => new Map(buildSourceList(sources).map((e) => [e.id, { n: e.n, rule: e.rule }])), [sources]);
-  const blockers = sources.release_blockers.length;
 
   return (
     <CiteProvider value={cites}>
@@ -176,20 +175,6 @@ export function Article({ results }: { results: Results }) {
                 <h1>Panem som system</h1>
                 <p className="subtitle">En utforskbar modell av skörden, spannmålen och osäkerheten</p>
                 <p className="byline">Arbetsversion · alla tal beräknade i Python</p>
-                {blockers > 0 && (
-                  <p className="draft-note">
-                    <span className="num">{blockers}</span> kanonvärden är ännu inte kontrollerade mot böckerna.{" "}
-                    <a
-                      href="#kallor"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        goTo("kallor");
-                      }}
-                    >
-                      Se källorna
-                    </a>
-                  </p>
-                )}
               </header>
               <Summary results={results} onGo={goTo} />
             </>

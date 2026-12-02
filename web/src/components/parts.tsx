@@ -17,7 +17,8 @@ export function LabelTag({ label }: { label: Label }) {
 }
 
 export function StatusTag({ status }: { status: "preliminar" | "verifierad" }) {
-  return <span className={status === "verifierad" ? "status-ver" : "status-pre"}>{status === "verifierad" ? "verifierad" : "preliminär"}</span>;
+  // Bara kontrollerade värden märks. Okontrollerade visas utan status tills de är avstämda mot böckerna.
+  return status === "verifierad" ? <span className="status-ver">verifierad</span> : null;
 }
 
 /** Kopierar den aktuella adressen, som innehåller reglagelägena. Bara text bredvid knappen, ingen dialogruta. */
