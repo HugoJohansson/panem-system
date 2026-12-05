@@ -64,6 +64,7 @@ values:
     rule: Det första valbara året (12 år) ligger namnet i skålen en gång.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
+    note: Bekräftat i egen läsning av bok 1 (2026-12-05). Sida och utgåva saknas, därför fortfarande preliminär.
 
   - id: reaping.base_entries_added_per_year
     label: kanon
@@ -75,6 +76,7 @@ values:
       har (ålder − 11) grundlotter, alltså 7 vid 18 år.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
+    note: Bekräftat i egen läsning av bok 1 (2026-12-05). Sida och utgåva saknas, därför fortfarande preliminär.
 
   - id: reaping.separate_bowls_by_sex
     label: kanon
@@ -120,6 +122,7 @@ values:
     rule: Varje tessera kostar en extra lott i skålen.
     web_source: *wiki_tessera
     book_ref: {book: 1, chapter: 1}
+    note: Bekräftat i egen läsning av bok 1 (2026-12-05). Sida och utgåva saknas, därför fortfarande preliminär.
 
   - id: tessera.entries_carry_over
     label: kanon
@@ -151,7 +154,7 @@ values:
     rule: Distrikt 12 har omkring 8 000 invånare.
     web_source: *wiki_d12
     book_ref: {book: 1, chapter: 1}
-    note: Wikin anger enligt uppgift bok 1, kap. 1. Inte kontrollerat.
+    note: Bekräftat i egen läsning av bok 1 (2026-12-05). Sida och utgåva saknas, därför fortfarande preliminär.
 
   - id: d12.population_alt
     label: kanon
