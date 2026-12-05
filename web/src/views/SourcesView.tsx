@@ -77,7 +77,7 @@ export function SourcesView({ results }: { results: Results }) {
         filmer, Capitol.PN eller wiki utan bokstöd, <LabelTag label="antagande" /> är vårt val med ett lågt, ett bas- och ett
         högt värde, och <LabelTag label="harlett" /> är uträknat ur de andra.
         <Sidenote>
-          Kanonvärdena stäms av mot böckerna. Ett kontrollerat värde visas med bok, kapitel, sida och utgåva.
+          Kanonvärdena stäms av mot böckerna. Ett kontrollerat värde visas med bok och kapitel.
         </Sidenote>
       </p>
       <p>Inga citat ur böckerna ingår. Reglerna är skrivna med egna ord.</p>

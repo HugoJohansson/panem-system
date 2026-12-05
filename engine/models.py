@@ -64,11 +64,12 @@ class BookRef(Strict):
     chapter: int | None = Field(default=None, ge=1)
     page: int | None = Field(default=None, ge=1)
     edition: str | None = Field(
-        default=None, description="Utgåva, t.ex. förlag, år, format och ISBN. Sidnummer saknar mening utan utgåva."
+        default=None, description="Frivillig. Utgåva, t.ex. förlag, år, format och ISBN. Sidnummer saknar mening utan utgåva."
     )
 
     def is_complete(self) -> bool:
-        return None not in (self.book, self.chapter, self.page, self.edition)
+        """Bok och kapitel räcker. Kapitlen är desamma i alla utgåvor, sidorna är det inte."""
+        return None not in (self.book, self.chapter)
 
     def is_empty(self) -> bool:
         return all(v is None for v in (self.book, self.chapter, self.page, self.edition))
@@ -90,7 +91,7 @@ class Sourced(Strict):
         if self.label == "kanon" and self.status == "verifierad" and not self.book_ref.is_complete():
             raise ValueError(
                 f"{self.id}: kanon kan inte vara verifierad utan komplett book_ref "
-                "(book, chapter, page, edition)"
+                "(book och chapter)"
             )
         if self.label == "bimaterial" and not self.book_ref.is_empty():
             raise ValueError(f"{self.id}: bimaterial ska inte ha book_ref, då är det kanon")

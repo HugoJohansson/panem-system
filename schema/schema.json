@@ -173,7 +173,7 @@
             }
           ],
           "default": null,
-          "description": "Utgåva, t.ex. förlag, år, format och ISBN. Sidnummer saknar mening utan utgåva."
+          "description": "Frivillig. Utgåva, t.ex. förlag, år, format och ISBN. Sidnummer saknar mening utan utgåva."
         },
         "page": {
           "anyOf": [

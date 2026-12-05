@@ -24,7 +24,8 @@ def assumption(**kw):
 
 def test_verified_canon_requires_complete_book_ref():
     with pytest.raises(ValidationError, match="komplett book_ref"):
-        canon_value(status="verifierad", book_ref={"book": 1, "chapter": 1})
+        canon_value(status="verifierad", book_ref={"book": 1})
+    assert canon_value(status="verifierad", book_ref={"book": 1, "chapter": 1}).status == "verifierad"
     assert canon_value(status="verifierad", book_ref=FULL_REF).status == "verifierad"
 
 

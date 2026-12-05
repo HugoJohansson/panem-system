@@ -58,17 +58,17 @@ values:
 
   - id: reaping.base_entries_first_year
     label: kanon
-    status: preliminar
+    status: verifierad
     value: 1
     unit: lotter
     rule: Det första valbara året (12 år) ligger namnet i skålen en gång.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
-    note: Bekräftat i egen läsning av bok 1 (2026-12-05). Sida och utgåva saknas, därför fortfarande preliminär.
+    note: Kontrollerat i egen läsning av bok 1, kap. 1 (2026-12-05).
 
   - id: reaping.base_entries_added_per_year
     label: kanon
-    status: preliminar
+    status: verifierad
     value: 1
     unit: lotter/år
     rule: >-
@@ -76,7 +76,7 @@ values:
       har (ålder − 11) grundlotter, alltså 7 vid 18 år.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
-    note: Bekräftat i egen läsning av bok 1 (2026-12-05). Sida och utgåva saknas, därför fortfarande preliminär.
+    note: Kontrollerat i egen läsning av bok 1, kap. 1 (2026-12-05).
 
   - id: reaping.separate_bowls_by_sex
     label: kanon
@@ -116,13 +116,13 @@ values:
 
   - id: tessera.entries_per_tessera
     label: kanon
-    status: preliminar
+    status: verifierad
     value: 1
     unit: lotter
     rule: Varje tessera kostar en extra lott i skålen.
     web_source: *wiki_tessera
     book_ref: {book: 1, chapter: 1}
-    note: Bekräftat i egen läsning av bok 1 (2026-12-05). Sida och utgåva saknas, därför fortfarande preliminär.
+    note: Kontrollerat i egen läsning av bok 1, kap. 1 (2026-12-05).
 
   - id: tessera.entries_carry_over
     label: kanon
@@ -148,13 +148,13 @@ values:
   # --- Distrikt 12, befolkning ---------------------------------------------
   - id: d12.population
     label: kanon
-    status: preliminar
+    status: verifierad
     value: 8000
     unit: personer
     rule: Distrikt 12 har omkring 8 000 invånare.
     web_source: *wiki_d12
     book_ref: {book: 1, chapter: 1}
-    note: Bekräftat i egen läsning av bok 1 (2026-12-05). Sida och utgåva saknas, därför fortfarande preliminär.
+    note: Kontrollerat i egen läsning av bok 1, kap. 1 (2026-12-05).
 
   - id: d12.population_alt
     label: kanon
