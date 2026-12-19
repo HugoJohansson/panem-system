@@ -40,21 +40,23 @@ values:
   # --- Skörden -------------------------------------------------------------
   - id: reaping.min_age
     label: kanon
-    status: preliminar
+    status: verifierad
     value: 12
     unit: år
     rule: Yngsta ålder då ett barn är valbart i skörden.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
+    note: "Källa: egen läsning av bok 1."
 
   - id: reaping.max_age
     label: kanon
-    status: preliminar
+    status: verifierad
     value: 18
     unit: år
     rule: Äldsta ålder då ett barn är valbart. Året efter är man inte längre med.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
+    note: "Källa: egen läsning av bok 1."
 
   - id: reaping.base_entries_first_year
     label: kanon
@@ -64,7 +66,7 @@ values:
     rule: Det första valbara året (12 år) ligger namnet i skålen en gång.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
-    note: Kontrollerat i egen läsning av bok 1, kap. 1 (2026-12-05).
+    note: "Källa: egen läsning av bok 1."
 
   - id: reaping.base_entries_added_per_year
     label: kanon
@@ -76,43 +78,47 @@ values:
       har (ålder − 11) grundlotter, alltså 7 vid 18 år.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
-    note: Kontrollerat i egen läsning av bok 1, kap. 1 (2026-12-05).
+    note: "Källa: egen läsning av bok 1."
 
   - id: reaping.separate_bowls_by_sex
     label: kanon
-    status: preliminar
+    status: verifierad
     value: true
     rule: Flickor och pojkar dras ur var sin skål. N räknas därför per skål.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 2}
+    note: "Källa: egen läsning av bok 1."
 
   - id: reaping.tributes_per_sex_per_district
     label: kanon
-    status: preliminar
+    status: verifierad
     value: 1
     unit: personer
     rule: Varje distrikt drar en flicka och en pojke per år (gäller ordinarie spel, inte jubileumsspel).
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
+    note: "Källa: egen läsning av bok 1."
 
   - id: panem.participating_districts
     label: kanon
-    status: preliminar
+    status: verifierad
     value: 12
     unit: distrikt
     rule: Tolv distrikt skickar tributer. Distrikt 13 räknas som förstört och deltar inte.
     web_source: *wiki_districts
     book_ref: {book: 1, chapter: 1}
+    note: "Källa: egen läsning av bok 1."
 
   # --- Tesserae ------------------------------------------------------------
   - id: tessera.ration
     label: kanon
-    status: preliminar
+    status: verifierad
     value: 1
     unit: person-år spannmål och olja
     rule: En tessera ger en knapp årsranson spannmål och olja för en person.
     web_source: *wiki_tessera
     book_ref: {book: 1, chapter: 1}
+    note: "Källa: egen läsning av bok 1."
 
   - id: tessera.entries_per_tessera
     label: kanon
@@ -122,28 +128,27 @@ values:
     rule: Varje tessera kostar en extra lott i skålen.
     web_source: *wiki_tessera
     book_ref: {book: 1, chapter: 1}
-    note: Kontrollerat i egen läsning av bok 1, kap. 1 (2026-12-05).
+    note: "Källa: egen läsning av bok 1."
 
   - id: tessera.entries_carry_over
     label: kanon
-    status: preliminar
+    status: verifierad
     value: true
     rule: Lotter från tesserae ligger kvar och adderas till kommande års lotter.
     web_source: *wiki_tessera
     book_ref: {book: 1, chapter: 1}
+    note: "Källa: egen läsning av bok 1."
 
   - id: tessera.per_family_member
     label: kanon
-    status: preliminar
+    status: verifierad
     value: true
     rule: >-
       Man kan ta en tessera för sig själv och en för varje familjemedlem. Det är det
       som gör att en person kan få flera tesserae per år.
     web_source: *wiki_tessera
     book_ref: {book: 1, chapter: 1}
-    note: >-
-      Fanns inte med i de preliminära värdena från början, men Katniss och Gale går inte
-      att förklara utan regeln.
+    note: "Källa: egen läsning av bok 1."
 
   # --- Distrikt 12, befolkning ---------------------------------------------
   - id: d12.population
@@ -154,7 +159,7 @@ values:
     rule: Distrikt 12 har omkring 8 000 invånare.
     web_source: *wiki_d12
     book_ref: {book: 1, chapter: 1}
-    note: Kontrollerat i egen läsning av bok 1, kap. 1 (2026-12-05).
+    note: "Källa: egen läsning av bok 1."
 
   - id: d12.population_alt
     label: kanon
@@ -196,7 +201,7 @@ districts:
   - {id: district.7,  number: 7,  industry: timmer,      label: kanon, status: preliminar, rule: Distrikt 7 lever på timmer.,      web_source: *wiki_districts}
   - {id: district.8,  number: 8,  industry: textil,      label: kanon, status: preliminar, rule: Distrikt 8 lever på textil.,      web_source: *wiki_districts}
   - {id: district.11, number: 11, industry: jordbruk,    label: kanon, status: preliminar, rule: Distrikt 11 lever på jordbruk.,   web_source: *wiki_districts}
-  - {id: district.12, number: 12, industry: kolbrytning, label: kanon, status: preliminar, rule: Distrikt 12 lever på kolbrytning., web_source: *wiki_districts, book_ref: {book: 1, chapter: 1}}
+  - {id: district.12, number: 12, industry: kolbrytning, label: kanon, status: verifierad, rule: Distrikt 12 lever på kolbrytning., web_source: *wiki_districts, book_ref: {book: 1, chapter: 1}, note: "Källa: egen läsning av bok 1."}
   # Bimaterial tills motsatsen är visad. "Kan vara kanon" betyder att jag tror att
   # romanerna nämner det men inte har kunnat kontrollera.
   - {id: district.1,  number: 1,  industry: lyxvaror,                label: bimaterial, status: preliminar, rule: Distrikt 1 tillverkar lyxvaror.,             web_source: *wiki_districts, note: Kan vara kanon. Kontrollera.}
@@ -213,7 +218,7 @@ test_cases:
   # Katniss 5·4 = 20, Gale 7·6 = 42, Madge 5·1 = 5.
   - id: test.katniss
     label: kanon
-    status: preliminar
+    status: verifierad
     person: Katniss
     sex: flicka
     age: 16
@@ -221,6 +226,7 @@ test_cases:
     rule: Katniss har 20 lotter vid 16 års ålder.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
+    note: "Källa: egen läsning av bok 1."
     derived_history:
       tesserae_per_year: 3
       first_tessera_age: 12
@@ -230,7 +236,7 @@ test_cases:
 
   - id: test.gale
     label: kanon
-    status: preliminar
+    status: verifierad
     person: Gale
     sex: pojke
     age: 18
@@ -238,6 +244,7 @@ test_cases:
     rule: Gale har 42 lotter vid 18 års ålder.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
+    note: "Källa: egen läsning av bok 1."
     derived_history:
       tesserae_per_year: 5
       first_tessera_age: 12
@@ -247,7 +254,7 @@ test_cases:
 
   - id: test.madge
     label: kanon
-    status: preliminar
+    status: verifierad
     person: Madge
     sex: flicka
     age: 16
@@ -255,6 +262,7 @@ test_cases:
     rule: Madge tar inga tesserae och har 5 lotter vid 16 års ålder.
     web_source: *wiki_reaping
     book_ref: {book: 1, chapter: 1}
+    note: "Källa: egen läsning av bok 1."
     derived_history:
       tesserae_per_year: 0
       first_tessera_age: null
