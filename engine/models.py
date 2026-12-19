@@ -68,8 +68,8 @@ class BookRef(Strict):
     )
 
     def is_complete(self) -> bool:
-        """Bok och kapitel räcker. Kapitlen är desamma i alla utgåvor, sidorna är det inte."""
-        return None not in (self.book, self.chapter)
+        """Boken räcker. Kapitel, sida och utgåva är frivilliga preciseringar."""
+        return self.book is not None
 
     def is_empty(self) -> bool:
         return all(v is None for v in (self.book, self.chapter, self.page, self.edition))
@@ -91,7 +91,7 @@ class Sourced(Strict):
         if self.label == "kanon" and self.status == "verifierad" and not self.book_ref.is_complete():
             raise ValueError(
                 f"{self.id}: kanon kan inte vara verifierad utan komplett book_ref "
-                "(book och chapter)"
+                "(minst book)"
             )
         if self.label == "bimaterial" and not self.book_ref.is_empty():
             raise ValueError(f"{self.id}: bimaterial ska inte ha book_ref, då är det kanon")

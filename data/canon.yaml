@@ -197,10 +197,10 @@ values:
 
 districts:
   # Kanon enligt romanerna (preliminärt)
-  - {id: district.4,  number: 4,  industry: fiske,       label: kanon, status: preliminar, rule: Distrikt 4 lever på fiske.,       web_source: *wiki_districts}
-  - {id: district.7,  number: 7,  industry: timmer,      label: kanon, status: preliminar, rule: Distrikt 7 lever på timmer.,      web_source: *wiki_districts}
-  - {id: district.8,  number: 8,  industry: textil,      label: kanon, status: preliminar, rule: Distrikt 8 lever på textil.,      web_source: *wiki_districts}
-  - {id: district.11, number: 11, industry: jordbruk,    label: kanon, status: preliminar, rule: Distrikt 11 lever på jordbruk.,   web_source: *wiki_districts}
+  - {id: district.4,  number: 4,  industry: fiske,       label: kanon, status: verifierad, rule: Distrikt 4 lever på fiske.,       web_source: *wiki_districts, book_ref: {book: 1}, note: "Källa: egen läsning av bok 1."}
+  - {id: district.7,  number: 7,  industry: timmer,      label: kanon, status: verifierad, rule: Distrikt 7 lever på timmer.,      web_source: *wiki_districts, book_ref: {book: 1}, note: "Källa: egen läsning av bok 1."}
+  - {id: district.8,  number: 8,  industry: textil,      label: kanon, status: verifierad, rule: Distrikt 8 lever på textil.,      web_source: *wiki_districts, book_ref: {book: 1}, note: "Källa: egen läsning av bok 1."}
+  - {id: district.11, number: 11, industry: jordbruk,    label: kanon, status: verifierad, rule: Distrikt 11 lever på jordbruk.,   web_source: *wiki_districts, book_ref: {book: 1}, note: "Källa: egen läsning av bok 1."}
   - {id: district.12, number: 12, industry: kolbrytning, label: kanon, status: verifierad, rule: Distrikt 12 lever på kolbrytning., web_source: *wiki_districts, book_ref: {book: 1, chapter: 1}, note: "Källa: egen läsning av bok 1."}
   # Bimaterial tills motsatsen är visad. "Kan vara kanon" betyder att jag tror att
   # romanerna nämner det men inte har kunnat kontrollera.
